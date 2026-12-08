@@ -3,9 +3,11 @@
 **In the Broadcast Model M2 of Hazan and Kushilevitz, under a reading (R1) of the model in which the turn of each party may depend on its own view (input and transcript), every deterministic protocol for ℓ copies of the partial function INBA on n-bit names costs at least ℓ·(log₂ n − 1.96)/2.06; more precisely, some leaf reached by a promise input has a + 2.058·b ≥ ℓ·log₂((2 + n ln 2)/(2 + ln 2)), where a and b count the bits of Alice and of the Bobs. The direct-sum equality fails: for eight names, under the narrower reading (A1), three copies cost at most 8 < 9 = 3 × (cost of one copy).**
 
 [![verify](https://github.com/ObuchiYuki/broadcast-inba-direct-sum/actions/workflows/verify.yml/badge.svg)](https://github.com/ObuchiYuki/broadcast-inba-direct-sum/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24970474.svg)](https://doi.org/10.5281/zenodo.24970474)
 
 **Author:** Yuki Obuchi  
 **First published:** 2026-12-08  
+**DOI:** [10.5281/zenodo.24970474](https://doi.org/10.5281/zenodo.24970474) (all versions)  
 **Status:** research note (not peer-reviewed). There is no Lean formalization; the proofs are on paper only. Small cases and the arithmetic are recomputed by a standard-library script ([verify.py](verify.py)).
 
 ## Setting
@@ -112,7 +114,7 @@ python3 verify.py --deep   # adds the larger exhaustive searches, about 35 s
 
 Use GitHub's "Cite this repository" button, or see [CITATION.cff](CITATION.cff).
 
-> Yuki Obuchi. *A Deterministic Direct-Sum Lower Bound for the Partial Function INBA in the Broadcast Model, with Speakers that May Depend on the Inputs.* Research note, 2026. https://github.com/ObuchiYuki/broadcast-inba-direct-sum
+> Yuki Obuchi. *A Deterministic Direct-Sum Lower Bound for the Partial Function INBA in the Broadcast Model, with Speakers that May Depend on the Inputs.* Research note, 2026. Zenodo. https://doi.org/10.5281/zenodo.24970474. https://github.com/ObuchiYuki/broadcast-inba-direct-sum
 
 ## Acknowledgments
 

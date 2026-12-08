@@ -23,7 +23,8 @@ abstract: >-
 authors:
   - given-names: Yuki
     family-names: Obuchi
-version: 1.0.0
+version: 1.0.1
+doi: 10.5281/zenodo.24970474
 date-released: 2026-12-08
 repository-code: "https://github.com/ObuchiYuki/broadcast-inba-direct-sum"
 url: "https://github.com/ObuchiYuki/broadcast-inba-direct-sum"
@@ -37,3 +38,7 @@ keywords:
   - broadcast model
   - promise problems
   - fractional chromatic number
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24970474
+    description: Concept DOI (all versions)
