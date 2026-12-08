@@ -1,0 +1,49 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={A Deterministic Direct-Sum Lower Bound for the Partial Function INBA in the Broadcast Model, with Speakers that May Depend on the Inputs},
+  pdfauthor={Yuki Obuchi},
+  pdfsubject={A deterministic lower bound for direct sums of INBA in the Broadcast Model of Hazan and Kushilevitz, under an explicit reading of the model},
+  pdfkeywords={communication complexity, direct sum, multiparty communication, broadcast model, promise problems, fractional chromatic number},
+  pdfcreator={LaTeX},
+}
+\sloppy
+\title{A Deterministic Direct-Sum Lower Bound for the Partial Function INBA in the Broadcast Model, with Speakers that May Depend on the Inputs}
+\author{Yuki Obuchi}
+\date{Research note, first published 2026-12-08\\ \small \url{https://github.com/ObuchiYuki/broadcast-inba-direct-sum}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Hazan and Kushilevitz [HK17] introduced the Broadcast Model (M2) as an intermediate model for the two-party direct-sum question: one party, Alice, holds $\ell $ inputs $x_1, \dots , x_\ell $, each of $\ell $ further parties $\mathrm{Bob}_i$ holds one input $y_i$, all messages are broadcast, and at the end Alice knows all $\ell $ outputs. For the partial function $\mathrm{INBA}$ on $n$-bit names (Bob holds an ordered pair $(u, v)$ of distinct names, Alice holds a name $x$ with the promise $x \in  \{u, v\}$, and the output says whether $x = u$) they show a lower bound $\ell  \log  n$ for protocols in which every Bob sends one message, and they state as a conjecture that $D_2(\mathrm{INBA}^\ell ) = \Omega (\ell  \log  n)$ for deterministic protocols with an unbounded number of rounds.
+
+This note records a lower bound of this form under an explicit reading of the model, which we call (R1): every party decides from its own view (its input, the bits broadcast so far and the parties that broadcast them) whether it is its turn and which bit it broadcasts; every step consists of one bit broadcast by one party; whether the protocol has ended is determined by the bits broadcast so far and the parties that broadcast them; and on every input satisfying the promise exactly one party speaks at every step. The speaker may thus depend on the inputs. Under (R1), for all $n \ge  1$ and $\ell  \ge  1$, every deterministic protocol for $\mathrm{INBA}^\ell $ in M2 has a leaf, reached by an input satisfying the promise, on which the number $a$ of bits broadcast by Alice and the total number $b$ of bits broadcast by the Bobs satisfy
+
+\[a + 2.058 \cdot  b \ge  \ell  \cdot  \log_2((2 + n \ln  2)/(2 + \ln  2)) \ge  \ell  \cdot  (\log_2 n - 1.96).\]
+
+Consequently the worst-case cost is at least $\ell  \cdot  (\log_2 n - 1.96)/2.06$. The constants do not depend on $\ell $ or $n$. The upper bound $\ell (\lceil \log_2 n\rceil  + 1)$ is immediate. The same bound holds when Alice only has to learn the XOR of the $\ell $ values, for the one-way variant M3 of the model, and, with $\log_2 n$ replaced by a function of the fractional chromatic number, for the analogous promise problem on an arbitrary nonempty set of ordered pairs.
+
+The proof follows a potential function along one root-to-leaf path of the protocol tree. The potential is built from a convex body $K^{1}(B)$ attached to a set $B$ of pairs: the convex hull of the vectors $(2 + \ln (1/\sigma _B(P))) \cdot  P$, where $P$ ranges over the probability distributions on the names occurring in $B$ and $\sigma _B(P)$ is the largest mass that $P$ gives to a set of names no two of which form a pair of $B$. The step at which the identity of the speaker is revealed costs nothing, because $t/(2 + \ln  t)$ is concave; a bit of a Bob costs a constant factor, because the support function of $K^{1}(B)$ agrees up to the factor $e/(e - 1) + 1/2$ with a quantity that is subadditive when $B$ is split into two parts.
+
+The note also contains two further statements. Under the narrower reading (A1), in which the next speaker is determined by the bits broadcast so far, a second argument (with a polytope cut out by a logarithmic price and a layer-cake inequality) gives $a + (1 + \log_2 240) \cdot  b \ge  \ell  \cdot  \log_2 n$, hence a cost of at least $\ell  \cdot  \log_2 n / 8.91$ (Theorem 3, Appendix A); as inequalities between $a$ and $b$, neither of Theorems 1 and 3 contains the other. And the direct-sum equality fails: under (A1), for eight names, one copy of $\mathrm{INBA}$ costs 3 bits while three copies can be computed with 8 bits (Proposition 4).
+
+The statements depend on the reading of the model. Nothing is claimed for protocols in which a party may announce itself without broadcasting a bit, for protocols in which the silence of a Bob may end the protocol depending on his input, for synchronous protocols, for randomized protocols, or for the two-party model M1, in which [HK17] report a cost $O(\ell  + \log  \ell  \cdot  \log  n)$ for the same problem. We follow the conference version of [HK17]; we have not consulted a full version.
+\end{abstract}
+
+\input{body.tex}
+
+\section*{Verification}
+The proofs are on paper only; there is no Lean formalization. Theorems~1 and~2 each passed an independent adversarial check by an AI agent of the same model family as the derivation and a cross-family check by Gemini (Google); Theorem~3 passed one check of each kind; Proposition~4 passed two checks of each kind, each running the protocol on all 1,404,928 inputs satisfying the promise. The comparison of Theorems~1 and~3 was checked by two same-family checks only. The text of this note (main part and Appendix~A) was checked once more in each family by re-deriving every step from the text alone. No human expert has reviewed the proofs, and the note has not been peer-reviewed. The script \texttt{verify.py} in the repository recomputes the constants, the examples and small cases by brute force; it does not prove the theorems.
+
+\section*{Acknowledgments}
+The proofs, the text and the verifier were developed and checked with the help of AI assistants (Claude by Anthropic for drafting, the search for proofs and the checks; Gemini by Google for the cross-family check).
+
+\input{refs.tex}
+
+\vfill
+\noindent\small This note is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0). The accompanying code is MIT-licensed.
+\end{document}

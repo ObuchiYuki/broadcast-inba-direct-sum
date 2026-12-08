@@ -1,0 +1,50 @@
+{
+  "title": "A Deterministic Direct-Sum Lower Bound for the Partial Function INBA in the Broadcast Model, with Speakers that May Depend on the Inputs",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "<p>In the Broadcast Model M2 of Hazan and Kushilevitz (one Alice holding &ell; inputs, &ell; Bobs holding one input each, all messages broadcast), this note considers deterministic protocols for &ell; copies of the partial function INBA on n-bit names, with an unbounded number of rounds. Under an explicit reading (R1) of the model, in which the turn of each party may depend on its own view (its input and the transcript), every step is one bit, the end is determined by the transcript, and exactly one party speaks on every input satisfying the promise, every such protocol has a leaf, reached by an input satisfying the promise, on which the numbers a and b of bits of Alice and of the Bobs satisfy a + 2.058&middot;b &ge; &ell;&middot;log<sub>2</sub>((2 + n ln 2)/(2 + ln 2)) &ge; &ell;&middot;(log<sub>2</sub> n &minus; 1.96); hence the cost is at least &ell;&middot;(log<sub>2</sub> n &minus; 1.96)/2.06. Under this reading, the lower bound stated as a conjecture by Hazan and Kushilevitz holds with explicit constants; other readings (zero-length announcements, silence of a Bob ending the protocol, synchronous protocols) are not covered. The same bound holds for the XOR of the values and for the one-way model M3, and a version holds for arbitrary nonempty sets of pairs in terms of the fractional chromatic number. Under the narrower reading (A1), in which the next speaker is determined by the transcript, a second argument gives a + (1 + log<sub>2</sub> 240)&middot;b &ge; &ell;&middot;log<sub>2</sub> n; neither inequality contains the other. The direct-sum equality fails: for eight names, under (A1), one copy costs 3 bits and three copies can be computed with 8 bits. The proofs are on paper only (no Lean formalization); small cases are recomputed by a standard-library script. Developed with AI assistance and checked by AI models of two families; not peer-reviewed. The conference version of Hazan and Kushilevitz was followed; a full version was not consulted.</p>",
+  "creators": [
+    {
+      "name": "Obuchi, Yuki"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "keywords": [
+    "communication complexity",
+    "direct sum",
+    "multiparty communication",
+    "broadcast model",
+    "promise problems",
+    "fractional chromatic number"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.4230/LIPIcs.DISC.2017.26",
+      "relation": "cites",
+      "scheme": "doi",
+      "resource_type": "publication-conferencepaper"
+    },
+    {
+      "identifier": "10.5281/zenodo.24968887",
+      "relation": "cites",
+      "scheme": "doi",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "https://github.com/ObuchiYuki/broadcast-inba-direct-sum",
+      "relation": "isSupplementedBy",
+      "scheme": "url",
+      "resource_type": "software"
+    }
+  ],
+  "references": [
+    "T. Feder, E. Kushilevitz, M. Naor, N. Nisan. Amortized communication complexity. SIAM Journal on Computing 24(4) (1995), 736-750.",
+    "I. Hazan, E. Kushilevitz. Two-party direct-sum questions through the lens of multiparty communication complexity. DISC 2017, LIPIcs 91, 26:1-26:15.",
+    "A. Orlitsky. Worst-case interactive communication I: Two messages are almost optimal. IEEE Transactions on Information Theory 36(5) (1990), 1111-1126.",
+    "A. Orlitsky. Worst-case interactive communication II: Two messages are not optimal. IEEE Transactions on Information Theory 37(4) (1991), 995-1005.",
+    "E. R. Scheinerman, D. H. Ullman. Fractional Graph Theory. Wiley, 1997.",
+    "Y. Obuchi. Two XOR lemmas for deterministic communication in restricted models. Research note, 2026. Zenodo. https://doi.org/10.5281/zenodo.24968887"
+  ],
+  "version": "1.0.0"
+}

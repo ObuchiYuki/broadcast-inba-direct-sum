@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this result, please cite it as below."
+type: software
+title: "A Deterministic Direct-Sum Lower Bound for the Partial Function INBA in the Broadcast Model, with Speakers that May Depend on the Inputs"
+abstract: >-
+  In the Broadcast Model M2 of Hazan and Kushilevitz (one Alice holding l
+  inputs, l Bobs holding one input each, all messages broadcast), under an
+  explicit reading (R1) of the model in which the turn of each party may
+  depend on its own view, every deterministic protocol for l copies of the
+  partial function INBA on n-bit names has a leaf, reached by an input
+  satisfying the promise, with a + 2.058 b >= l log2((2 + n ln 2)/(2 + ln 2))
+  >= l (log2 n - 1.96), where a and b count the bits of Alice and of the
+  Bobs; hence the cost is at least l (log2 n - 1.96)/2.06. This is a lower
+  bound of the form conjectured by Hazan and Kushilevitz, under the stated
+  reading only. Variants: arbitrary nonempty sets of pairs (fractional
+  chromatic number), the XOR of the values, the one-way model M3, and a
+  reading (R2). Under the narrower reading (A1) a second argument gives
+  a + (1 + log2 240) b >= l log2 n. The direct-sum equality fails: for
+  eight names, three copies cost at most 8 < 9 bits under (A1). Proofs on
+  paper only (no Lean formalization); small cases are recomputed by a
+  script. Developed with AI assistance and checked by AI models of two
+  families; not peer-reviewed.
+authors:
+  - given-names: Yuki
+    family-names: Obuchi
+version: 1.0.0
+date-released: 2026-12-08
+repository-code: "https://github.com/ObuchiYuki/broadcast-inba-direct-sum"
+url: "https://github.com/ObuchiYuki/broadcast-inba-direct-sum"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - communication complexity
+  - direct sum
+  - multiparty communication
+  - broadcast model
+  - promise problems
+  - fractional chromatic number

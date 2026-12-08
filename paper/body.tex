@@ -1,0 +1,562 @@
+\section{Introduction}
+
+Throughout, $\log_2$ is the binary and $\ln $ the natural logarithm. In formulas quoted from [HK17] we read $\log $ as the binary logarithm.
+
+\subsection{The model, and the readings used in this note}
+
+The model M2 is defined in [HK17, Section 1.1] as follows.
+
+\begin{quote}
+The Broadcast Model (M2). In this model, there are $(\ell + 1)$ parties; one Alice and $\ell$ Bobs, denoted $\mathrm{Bob}_1, \dots, \mathrm{Bob}_\ell$. Alice receives an $\ell$-tuple of $n$-bit inputs, $(x_1, \dots, x_\ell) \in (\{0, 1\}^n)^\ell$, and each $\mathrm{Bob}_i$ receives an $n$-bit input, $y_i \in \{0, 1\}^n$. Together, they wish to compute $P(x_i, y_i)$ for every $i \in [\ell]$, such that when the protocol terminates, Alice knows all $\ell$ outputs. The communication is by broadcast among all parties; namely, every message sent by any party is received by all other parties.
+\end{quote}
+
+The conventions on protocols are stated in [HK17, Section 2]: the protocols are asynchronous, the cost is ``the total number of bits sent between the parties'', and
+
+\begin{quote}
+In a protocol $\pi$, in all models, the messages each party sends rely solely on its current view of the state of the protocol, i.e.\ its input (including, possibly, its randomness) and the previous messages it received in the protocol. We further assume that each party knows when it is its turn to speak based on its view of the state of the protocol. Therefore, all messages sent in the protocol are self terminating, e.g.\ drawn from some prefix code.
+\end{quote}
+
+Synchronous protocols, in which silence may convey information, are excluded there. The worst-case cost of a protocol $\pi $ is denoted $|\pi |$, and $D_2(P^\ell )$ is the minimum of $|\pi |$ over deterministic protocols for $P^\ell $ in M2.
+
+This note uses the following reading of these conventions for a problem with a promise. It is an assumption of this note about the model, not a statement made in [HK17]. The parties are Alice, $\mathrm{Bob}_1$, \dots{}, $\mathrm{Bob}_\ell $. A transcript is a finite sequence of pairs (speaker, bit).
+
+(R1) A deterministic protocol consists of a set of terminal transcripts and, for every party $p$ and every transcript $h$ that is not terminal, of two functions of the view of $p$ (the input of $p$ and $h$): a turn indicator $g_p \in  \{0, 1\}$ and a bit $f_p \in  \{0, 1\}$. On an input, the protocol starts with the empty transcript; at a transcript $h$ that is not terminal, a party $p$ with $g_p = 1$ broadcasts the bit $f_p$, and the transcript becomes $h$ followed by $(p, f_p)$. It is required that
+
+\begin{itemize}
+\item (R1-i) at every transcript $h$ that is not terminal and that is reached by an input satisfying the promise, exactly one party has $g_p = 1$ on that input;
+\item (R1-ii) every step consists of exactly one bit broadcast by one party (a party cannot take a turn without broadcasting a bit);
+\item (R1-iii) whether the protocol has ended is determined by the transcript (this is built into the definition: the terminal transcripts form a set fixed by the protocol), and every input satisfying the promise reaches a terminal transcript.
+\end{itemize}
+
+Nothing is required on inputs that violate the promise; there, several parties or no party may have $g_p = 1$. At a terminal transcript $h$, Alice outputs a function of her input and of $h$. The cost $T$ is the largest number of bits broadcast on an input satisfying the promise.
+
+In (R1) the transcript records who broadcast each bit. This only helps the protocol: a protocol in which the parties see the bits but not the names of the speakers (call this reading (R1')) is, as far as the inputs satisfying the promise are concerned, a protocol in the sense of (R1) whose functions ignore the names. So a lower bound under (R1) is a lower bound under (R1').
+
+The following narrower reading is used for Theorem 3 and Proposition 4.
+
+(A1) For every transcript $h$, whether the protocol has ended at $h$, and if not, which of the parties broadcasts the next bit, are determined by $h$ alone.
+
+A protocol satisfying (A1) satisfies (R1). A sufficient condition for (A1): suppose that the rules by which the parties decide whether it is their turn are defined for all inputs in the full product $X^\ell  \times  Y^\ell $ of the input sets, including inputs that violate the promise; that whether the protocol has ended is a function of the transcript; and that at every transcript at which the protocol has not ended exactly one party speaks, on every input of the full product that is consistent with the transcript. Then (A1) holds. Indeed, by induction on the length of the transcript, the set of inputs consistent with $h$ is a product over the parties; if the turn indicator of some party took two values on its factor, one could start from a consistent input at which that party is not to speak (so another party speaks there) and change only the input of that party to one at which it is to speak, obtaining a consistent input at which two parties are to speak. In particular, for total functions the requirement that exactly one party speaks on every input implies (A1).
+
+For a partial function this is not so. Example ($\ell  = 1$, four names $0, 1, 2, 3$): suppose that at some transcript the consistent inputs are $x \in  \{0, 1, 2, 3\}$ and $y \in  \{(0, 1), (1, 0), (2, 3), (3, 2)\}$. The rule ``Alice speaks next if $x \in  \{0, 1\}$; Bob speaks next if his pair consists of the names 2 and 3`` lets every party decide from its own view whether it is its turn, and exactly one party speaks on every input satisfying the promise, but the speaker is not a function of the transcript. With several Bobs, the identity of the speaker may carry information about the inputs of Alice to the other Bobs. The sentences of [HK17] quoted above do not exclude such rules explicitly. Lemma 3.1 below describes all rules that (R1) admits.
+
+Under (A1) a deterministic protocol is a rooted binary tree. Every inner node $v$ has an owner, Alice or some $\mathrm{Bob}_i$. If the owner is Alice, the bit broadcast at $v$ is a function of $(x_1, \dots , x_\ell )$ (and of $v$); if the owner is $\mathrm{Bob}_i$, it is a function of $y_i$ (and of $v$). At a leaf Alice outputs a function of $(x_1, \dots , x_\ell )$ and of the leaf.
+
+Two further readings are mentioned in the results. In (R2), the requirements (R1-i) and (R1-iii) are replaced by the following: at a transcript $h$, on every input satisfying the promise at most one party speaks; if no party speaks, the protocol has ended on that input, and whether this happens is, on the inputs satisfying the promise, a function of the input $x$ of Alice and of $h$, so that Alice knows that the protocol has ended and outputs a function of $(x, h)$. The model M3 of [HK17] (the One-Way Broadcast Model: a message of a Bob is received by Alice only) is treated as follows: a protocol of M3 in which the end is determined by the record that Alice sees and in which, on the inputs satisfying the promise, exactly one party sends one bit at every step, is a protocol of M2 in the sense of (R1) in which the Bobs ignore the messages of the other Bobs.
+
+Readings that are not covered. (a) Protocols in which a party may announce itself by a message of length zero when the names of the speakers are visible; the requirement (R1-ii) excludes them, and the proof uses it (Remark 4.1). (b) Protocols in which a Bob stays silent depending on his own input and this silence ends the protocol. (c) Synchronous protocols, in which silence at a given time carries information; these are excluded in [HK17] as well.
+
+\subsection{The partial function INBA and the conjecture of [HK17]}
+
+Let $n \ge  1$, $X = \{0,1\}^n$ (the set of names; there are $N = 2^n$ of them) and $Y = \{(u, v) \in  X \times  X : u \ne  v\}$. For a pair $p = (u, v)$ we call $u$ the left entry and $v$ the right entry of $p$. [HK17, Definition 23] define, for $x = (u, v) \in  \{0,1\}^n \times  \{0,1\}^n$ and $y \in  \{0,1\}^n$, the partial function $\mathrm{NBA}(x, y)$, which is undefined if $y \notin  \{u, v\}$ or $u = v$, equals 1 if $y = u$ and 0 if $y = v$ (the league problem of Orlitsky [Orl90, Orl91], for which $D(\mathrm{NBA}) = \log  n + 1$, as quoted in [HK17]), and [HK17, Definition 24]
+
+\begin{quote}
+For every $x \in \{0, 1\}^n$ and $y \in \{0, 1\}^n \times \{0, 1\}^n$, the Inverted-NBA function is defined to be $\mathrm{INBA}(x, y) \triangleq \mathrm{NBA}(y, x)$.
+\end{quote}
+
+So in $\mathrm{INBA}$ Alice holds a name $x \in  X$, Bob holds a pair $(u, v) \in  Y$, the promise is $x \in  \{u, v\}$, and the value is 1 if $x$ is the left entry and 0 if $x$ is the right entry. We write $\mathrm{dom} = \{(x, (u, v)) \in  X \times  Y : x \in  \{u, v\}\}$. In $\mathrm{INBA}^\ell $ Alice holds $x = (x_1, \dots , x_\ell ) \in  X^\ell $, $\mathrm{Bob}_i$ holds $y_i = (u_i, v_i) \in  Y$, the promise is $x_i \in  \{u_i, v_i\}$ for every $i$ (we write $\mathrm{dom}^\ell $ for the set of these inputs), and at the end Alice has to know $\mathrm{INBA}(x_i, y_i)$ for every $i$. Pairs with $u = v$ are outside the domain and are omitted from $Y$.
+
+An upper bound is immediate: $\mathrm{Bob}_i$ broadcasts a position $j$ in which $u_i$ and $v_i$ differ and the $j$-th bit of $u_i$; Alice compares with the $j$-th bit of $x_i$. Hence $D_2(\mathrm{INBA}^\ell ) \le  \ell (\lceil \log_2 n\rceil  + 1)$, with one message per Bob and no message from Alice. This protocol satisfies (A1).
+
+[HK17, Example 25] consider protocols in which each Bob sends one message; from their Claim 21 and $D(\mathrm{NBA}) = \log  n + 1$ they obtain the lower bound $\ell  \log  n$ for such protocols in M2. For the two-party model M1 (one Bob holding all of $y_1, \dots , y_\ell $) they state, without proof and with a reference to the full version, that the protocol of [FKNN95] for the direct sum of $\mathrm{NBA}$ can be turned into a one-round protocol for $\mathrm{INBA}^\ell $ of cost $O(\ell  + \log  \ell  \cdot  \log  n)$. They conclude the section with the following sentences.
+
+\begin{quote}
+Proving that $D^B_2(\mathrm{INBA}^\ell) = \Omega(\ell \log n)$ would strengthen the gap presented in the example above. We conjecture that the INBA problem remains hard in M2 even in the unbounded-round setting. That is: $D_2(\mathrm{INBA}^\ell) = \Omega(\ell \log n)$.
+\end{quote}
+
+Here $D^B_2$ refers to protocols of M2 in which Alice is silent while the Bobs may send any number of messages. In the bound, $n$ is the length of a name; in terms of the number $N = 2^n$ of names it reads $\Omega (\ell  \log  \log  N)$.
+
+\subsection{Results}
+
+Put
+
+$c_1 = e/(e - 1) + 1/2 = 2.0819\dots $ and $c_B = 1 + \log_2 c_1 = 2.0579\dots $.
+
+\textbf{Theorem 1.} Let $n \ge  1$ and $\ell  \ge  1$. Consider a deterministic protocol for $\mathrm{INBA}^\ell $ in the Broadcast Model M2, with names of $n$ bits, in the sense of (R1), which is correct on all inputs satisfying the promise (at the end Alice knows $\mathrm{INBA}(x_i, y_i)$ for every $i$). Then there is an input satisfying the promise such that, on the leaf reached by this input, the number $a$ of bits broadcast by Alice and the total number $b$ of bits broadcast by $\mathrm{Bob}_1, \dots , \mathrm{Bob}_\ell $ satisfy
+
+\[a + 2.058 \cdot  b \ge  a + c_B \cdot  b \ge  \ell  \cdot  \log_2((2 + n \ln  2)/(2 + \ln  2)) \ge  \ell  \cdot  (\log_2 n - 1.96).\]
+
+Consequently the worst-case cost $T$ of the protocol satisfies
+
+\[T \ge  \ell  \cdot  \log_2((2 + n \ln  2)/(2 + \ln  2)) / c_B \ge  \ell  \cdot  (\log_2 n - 1.96)/2.06.\]
+
+The same holds under (R1') and under (A1), which are special cases of (R1).
+
+The inequality treats the two kinds of bits differently: a run with few bits of the Bobs must contain many bits of Alice. The bound on $T$ follows from the displayed inequality by $c_B \cdot  (a + b) \ge  a + c_B \cdot  b$.
+
+\textbf{Theorem 2 (variants).} (i) Arbitrary sets of pairs. Let $X$ be a finite set of names and let $D \subseteq  \{(u, v) \in  X \times  X : u \ne  v\}$ be a nonempty set of ordered pairs. In the problem $P_D$, Bob holds a pair $(u, v) \in  D$, Alice holds a name $x$ with the promise $x \in  \{u, v\}$, and the value is 1 if $x = u$ and 0 if $x = v$. Let $G_D$ be the undirected graph on the names occurring in $D$ in which two names are adjacent if they form a pair of $D$ in one of the two orders, and let $\chi _f(G_D)$ be its fractional chromatic number. Then every deterministic protocol for $P_D^\ell $ in M2 in the sense of (R1), correct on all inputs satisfying the promise, has a leaf reached by an input satisfying the promise with
+
+\[a + c_B \cdot  b \ge  \ell  \cdot  \log_2((2 + \ln  \chi _f(G_D))/(2 + \ln  2)).\]
+
+For the set of all ordered pairs of $N \ge  2$ names, $\chi _f(G_D) = N$; Theorem 1 is the case $N = 2^n$.
+
+(ii) The XOR. Under (R1), a deterministic protocol at the end of which Alice knows only $P_D(x_1, y_1) \oplus  \cdots  \oplus  P_D(x_\ell , y_\ell )$ becomes, with the same tree and with only the output rule of Alice changed, a protocol for $P_D^\ell $. Hence the minimum costs of the two tasks under (R1) coincide, and the bounds of Theorem 1 and of (i) hold, with the same constants, when the output is the XOR of the $\ell $ values.
+
+(iii) The model M3. The bounds of Theorem 1 and of (i), (ii) hold for the protocols of the One-Way Broadcast Model M3 described in Section 1.1.
+
+(iv) The reading (R2). For a deterministic protocol for $\mathrm{INBA}^\ell $ in M2 in the sense of (R2), correct on all inputs satisfying the promise, there are an input satisfying the promise and a node on the run of this input such that the numbers $a$ and $b$ of bits broadcast by Alice and by the Bobs up to this node satisfy $2a + c_B \cdot  b \ge  \ell  \cdot  \log_2((2 + n \ln  2)/(2 + \ln  2)) - 1$.
+
+\textbf{Remark 1.2} (the range of parameters in which the bound is informative). Under (R1), every $\mathrm{Bob}_i$ broadcasts at least one bit on every input satisfying the promise (a short argument is given at the end of Section 3.9), so $T \ge  \ell $ by an elementary argument. The bound of Theorem 1 exceeds $\ell $ for $n \ge  14$ in its exact form and for $n \ge  17$ in the simplified form $\ell  \cdot  (\log_2 n - 1.96)/2.06$. For $\ell  = 1$ there are two parties (under (R1) the turns may still depend on the inputs); the cost of one copy of $\mathrm{INBA}$ is at most $\lceil \log_2 n\rceil  + 1$ (Section 1.2), and Theorem 1 gives less than this for one copy. The content of Theorem 1 is the growth $\ell  \cdot  \log  n$, with both parameters arbitrary and constants independent of both, for protocols in which Alice may broadcast, the number of rounds is not bounded, and the speaker may depend on the inputs.
+
+\textbf{Theorem 3} (the reading (A1)). Under (A1), with the assumptions of Theorem 1, there is an input satisfying the promise such that on the leaf reached by this input $a + (1 + \log_2 240) \cdot  b \ge  \ell  \cdot  \log_2 n$; consequently $T \ge  \ell  \cdot  \log_2 n / (1 + \log_2 240) \ge  \ell  \cdot  \log_2 n / 8.91$. The same holds for protocols of the model M3 that satisfy (A1) when viewed as protocols of M2.
+
+The proof is in Appendix A. As a bound on the worst-case cost $T$, the exact bound of Theorem 1, $\ell  \cdot  \log_2((2 + n \ln  2)/(2 + \ln  2))/c_B$, is larger for every $n \ge  2$. As inequalities between $a$ and $b$, neither of the two statements contains the other: the right-hand side of Theorem 1 is smaller by about $1.96 \cdot  \ell $, so on runs with few bits of the Bobs the inequality of Theorem 3 can be the stronger one (for $n = 20$ the right-hand sides are $4.32 \cdot  \ell $ in Theorem 3 and $2.56 \cdot  \ell $ in the exact form of Theorem 1). Theorem 3 is stated under (A1) only. Its proof (a polytope cut out by a logarithmic price, and a layer-cake inequality with the constant 240) is independent of the proof of Theorem 1.
+
+\textbf{Proposition 4} (the cost of $\ell $ copies can be smaller than $\ell $ times the cost of one copy). Let $n = 3$ (eight names). Under (A1), the minimum cost of one copy of $\mathrm{INBA}$ in M2 is 3, and there is a protocol for $\mathrm{INBA}^3$ of cost 8. So $D_2(\mathrm{INBA}^3) \le  8 < 9 = 3 \cdot  D_2(\mathrm{INBA})$, where both minima are taken over protocols satisfying (A1).
+
+The protocol and the proof are in Remark 4.5.
+
+\subsection{Relation to known results}
+
+\begin{itemize}
+\item The conjecture of [HK17]. Under the reading (R1) of the model, the lower bound stated as a conjecture in [HK17] holds with explicit constants: $D_2(\mathrm{INBA}^\ell ) \ge  \ell  \cdot  (\log_2 n - 1.96)/2.06$ for all $\ell , n \ge  1$, where $D_2$ is taken over protocols in the sense of (R1). Together with the upper bound of Section 1.2, under (R1) the cost lies between $\ell  \cdot  (\log_2 n - 1.96)/2.06$ and $\ell (\lceil \log_2 n\rceil  + 1)$. This is a statement under an explicit reading, not an unqualified statement about the conjecture: whether (R1) covers the conjecture as intended in [HK17] depends on the reading of their conventions (Section 1.1; the readings (a), (b), (c) listed there are not covered). In our literature search (including the works citing [HK17] that we could identify) we did not find a proof or a refutation of the conjecture; we have not consulted the full version of [HK17].
+\item What [HK17] show. The lower bound $\ell  \log  n$ of [HK17, Example 25] is for protocols in which each Bob sends one message (it is derived from Claim 21, which is a statement about such protocols; the superscript $B$ in the formula of Example 25 should presumably be read as $1$, as the sentence quoted in Section 1.2 indicates). For protocols of M2 in which Alice is silent and the Bobs send any number of messages, an elementary adversary argument gives, under (A1), $D^B_2(\mathrm{INBA}^\ell ) = \ell  \cdot  D^1(\mathrm{INBA}) \ge  \ell  \cdot  \lceil \log_2 n\rceil $ ([XOR, Proposition 5.8 and Remark 5.9]). Theorems 1 and 3 concern protocols in which Alice broadcasts as well; there a bit of Alice may depend on all coordinates at once, and the set of inputs of Alice consistent with a transcript is not a product over the coordinates.
+\item The two proofs. Both proofs follow a potential that is a maximum of multilinear sums over a product of convex sets along one path of the protocol tree, with the same treatment of a bit of Alice and the same purity argument at the leaves. In the proof of Theorem 3 (Appendix A) the set attached to $B$ is cut out by the inequalities $w(S) \le  \max (1, \log_2 \chi _f(B[S]))$, and a bit of a Bob is handled by a layer-cake inequality with the constant 240 (Lemma A.5). In the proof of Theorem 1 the set is the convex hull of the generators $(2 + \ln (1/\sigma _B(P))) \cdot  P$. With these sets the step at which a speaker depending on the inputs is revealed loses nothing (Lemma 3.5), and a bit of a Bob is handled by a short comparison with a weak-type quantity (Lemmas 3.7 to 3.9).
+\item The two-party model M1. In M1 the cost of $\mathrm{INBA}^\ell $ is $O(\ell  + \log  \ell  \cdot  \log  n)$ according to [HK17, Example 25] (stated there without proof for one-round protocols; the underlying protocol for the direct sum of $\mathrm{NBA}$ is from [FKNN95]). We have not re-derived this bound. Granting it, Theorem 1 gives, under (R1), a gap between M1 and M2 for deterministic protocols with an unbounded number of rounds for this partial function: $O(\ell  + \log  \ell  \cdot  \log  n)$ against $\Omega (\ell  \log  n)$. In particular a lower bound for $\mathrm{INBA}^\ell $ in M2 of order $\ell  \log  n$ cannot be inherited from lower bounds that hold for all two-party protocols (rank, fooling sets, covers by rectangles). The proof of Theorem 1 uses that each bit of a Bob depends on one coordinate; Remark 4.3 says where it stops in M1.
+\item The related note [XOR]. Theorem 2 of [XOR] is a lower bound in the same model for the XOR of $k$ copies of a total Boolean function, proved by following a potential function along one path of the protocol tree. The proofs here have the same overall structure. [XOR, Theorem 2] is stated for total functions and does not apply to $\mathrm{INBA}$.
+\item Tools. The fractional chromatic number, its linear programming dual, and its behaviour under unions of edge sets are standard (see, for instance, [SU97]); proofs of the properties used are included in Section 2 and Appendix A. Support functions of convex sets and the separation theorem are used as in [XOR].
+\end{itemize}
+
+\section{Tools}
+
+\subsection{The fractional chromatic number}
+
+Let $G$ be a finite simple graph with vertex set $W$. A set $I \subseteq  W$ is independent if no two of its vertices are adjacent. A fractional colouring of $G$ is an assignment of weights $\lambda _I \ge  0$ to the independent sets $I$ of $G$ such that $\sum _{I \ni  x} \lambda _I \ge  1$ for every $x \in  W$; its weight is $\sum _I \lambda _I$. The fractional chromatic number $\chi _f(G)$ is the minimum weight of a fractional colouring. For $S \subseteq  W$, $G[S]$ is the induced subgraph. The following facts are immediate from the definition.
+
+\begin{itemize}
+\item (F1) If $W \ne  \emptyset $ then $1 \le  \chi _f(G) \le  |W|$. If $S \subseteq  T \subseteq  W$ then $\chi _f(G[S]) \le  \chi _f(G[T])$.
+\item (F2) For the complete graph $K_s$ on $s \ge  1$ vertices, $\chi _f(K_s) = s$ (the nonempty independent sets are the singletons). If $G$ is bipartite and $W \ne  \emptyset $ then $\chi _f(G) \le  2$.
+\item (F3) If $W \ne  \emptyset $ and $G^{+}$ is obtained from $G$ by adding isolated vertices, then $\chi _f(G^{+}) = \chi _f(G)$: add the new vertices to every independent set of a fractional colouring of $G$; its weight is at least 1, so the new vertices are covered.
+\end{itemize}
+
+For a probability distribution $P$ on $W$ (with $W \ne  \emptyset $) put
+
+\[\sigma _G(P) = \max  \{P(I) : I \subseteq  W \text{ independent } \text{ in } G\}.\]
+
+Since singletons are independent, $1/|W| \le  \sigma _G(P) \le  1$.
+
+\textbf{Lemma 2.1.} ($\chi$1) If $G$ and $F$ are graphs on the same vertex set $W \ne  \emptyset $, and $G \cup  F$ is the graph on $W$ whose edge set is the union of the two edge sets, then $\chi _f(G \cup  F) \le  \chi _f(G) \cdot  \chi _f(F)$.
+
+($\sigma$1) For every probability distribution $P$ on $W$ and every nonempty $L \subseteq  W$: $P(L) \le  \chi _f(G[L]) \cdot  \sigma _G(P)$.
+
+($\sigma$2) For every nonempty $L \subseteq  W$ there is a probability distribution $P$ on $W$ with $P(L) = 1$ and $\sigma _G(P) \le  1/\chi _f(G[L])$.
+
+Proof. ($\chi$1) Let $(\lambda _I)$ and $(\mu _J)$ be fractional colourings of $G$ and $F$ of minimum weight. For independent sets $I$ of $G$ and $J$ of $F$, the set $I \cap  J$ is independent in $G \cup  F$; give it the weight $\lambda _I \mu _J$ (adding up the weights if the same set arises several times). A vertex $x$ is covered with weight $(\sum _{I \ni  x} \lambda _I)(\sum _{J \ni  x} \mu _J) \ge  1$, and the total weight is $\chi _f(G) \cdot  \chi _f(F)$.
+
+($\sigma$1) Let $(\lambda _I)$ be a fractional colouring of $G[L]$ of minimum weight. Its sets are independent in $G$. Hence $P(L) \le  \sum _I \lambda _I P(I) \le  \chi _f(G[L]) \cdot  \sigma _G(P)$.
+
+($\sigma$2) By linear programming duality, $\chi _f(G[L])$ is the maximum of $\sum _{x \in  L} q_x$ over $q \ge  0$ on $L$ with $q(I) \le  1$ for every independent set $I$ of $G[L]$. Let $q$ attain the maximum and put $P = q/\chi _f(G[L])$ on $L$ and $P = 0$ outside $L$. If $I$ is independent in $G$, then $I \cap  L$ is independent in $G[L]$, and $P(I) = P(I \cap  L) \le  1/\chi _f(G[L])$. $\square$
+
+\subsection{The function $\varphi$}
+
+Put $\varphi (t) = 2 + \ln  t$ for $t \ge  1$, and $h(t) = t/\varphi (t)$.
+
+\textbf{Lemma 2.2.} ($\varphi$1) $\varphi $ is increasing and $t \mapsto  \varphi (t)/t$ is decreasing on $[1, \infty )$.
+
+($\varphi$2) $h$ is increasing and concave on $[1, \infty )$.
+
+($\varphi$3) On the cone $\Gamma  = \{(p, s) \in  \mathbb{R}^{2} : 0 < s \le  p\}$ put $\psi (p, s) = p/\varphi (p/s) = s \cdot  h(p/s)$. Then $\psi $ is increasing in each of the two variables, and $\psi (p, s) + \psi (p', s') \le  \psi (p + p', s + s')$ for $(p, s), (p', s') \in  \Gamma $.
+
+($\varphi$4) For $\kappa  \ge  1$ and $0 < \pi  \le  1$: $\varphi (\kappa ) \cdot  \pi  \le  \varphi (\max (1, \kappa \pi ))$.
+
+Proof. ($\varphi$1) $(\varphi (t)/t)' = -(1 + \ln  t)/t^{2} < 0$. ($\varphi$2) $h'(t) = (1 + \ln  t)/(2 + \ln  t)^{2} > 0$ and $h''(t) = -\ln  t/(t (2 + \ln  t)^{3}) \le  0$. ($\varphi$3) With $t = p/s \ge  1$: $\partial \psi /\partial p = h'(t) > 0$ and $\partial \psi /\partial s = h(t) - t h'(t) = t/(2 + \ln  t)^{2} > 0$. By the concavity of $h$,
+
+\begin{align*}\psi (p, s) + \psi (p', s') &= (s + s') \cdot  [ (s/(s + s')) \cdot  h(p/s) + (s'/(s + s')) \cdot  h(p'/s') ]\\ &\le  (s + s') \cdot  h((p + p')/(s + s')) = \psi (p + p', s + s').\end{align*}
+
+($\varphi$4) If $\kappa \pi  \ge  1$, then $\varphi (\kappa ) \pi  = (\varphi (\kappa )/\kappa ) \cdot  \kappa \pi  \le  (\varphi (\kappa \pi )/\kappa \pi ) \cdot  \kappa \pi $ by ($\varphi$1). If $\kappa \pi  < 1$, then $\varphi (\kappa ) \pi  < \varphi (\kappa )/\kappa  \le  \varphi (1)$ by ($\varphi$1). $\square$
+
+The constant 2 in $\varphi $ is the smallest constant $c$ for which $t/(c + \ln  t)$ is concave on all of $[1, \infty )$; see Remark 4.4.
+
+\section{Proof of Theorem 1}
+
+\subsection{Transcripts, boxes, live inputs}
+
+Fix a protocol as in Theorem 1. The functions $g_p$ and $f_p$ may be taken to be defined for all inputs of the party $p$ (extend them arbitrarily; this does not change the protocol on inputs satisfying the promise). For a transcript $h$, the box of $h$ is the set of all inputs in the full product $X^\ell  \times  Y^\ell $, satisfying the promise or not, such that at every step of $h$ the party recorded as the speaker has $g = 1$ and broadcasts the recorded bit, and every other party has $g = 0$. Each of these conditions concerns the input of one party, so the box is a product
+
+$A \times  B_1 \times  \cdots  \times  B_\ell $, with $A \subseteq  X^\ell $ and $B_i \subseteq  Y$.
+
+The set $A$ is an arbitrary subset of $X^\ell $; it need not be a product. For a transcript $h$ none of whose proper prefixes is terminal, by induction on the length of $h$ and by (R1-i), the set of inputs satisfying the promise whose run passes through $h$ is the intersection of the box of $h$ with $\mathrm{dom}^\ell $. (This applies to the nodes and to the children of nodes that are not leaves, which are the only transcripts used below.) The nodes of the protocol are the transcripts reached by an input satisfying the promise; they form a finite tree, the root is the empty transcript with box $X^\ell  \times  Y \times  \cdots  \times  Y$, and the leaves are the terminal transcripts.
+
+Notation for a box $A \times  B_1 \times  \cdots  \times  B_\ell $. For $B \subseteq  Y$ and a name $u$, $B(u)$ is the set of pairs of $B$ that contain $u$, and $V(B)$ is the set of names that occur in some pair of $B$. An element $x \in  A$ is live if $x_i \in  V(B_i)$ for every $i$. $A^{\mathrm{live}}$ is the set of live elements of $A$, and $S_i = \{x_i : x \in  A^{\mathrm{live}}\}$. For a live $x$ put $Y(x) = B_1(x_1) \times  \cdots  \times  B_\ell (x_\ell )$; it is nonempty, and the inputs in the box that satisfy the promise and in which Alice holds $x$ are exactly the inputs $(x, y)$ with $y \in  Y(x)$. In particular a box contains an input satisfying the promise if and only if $A^{\mathrm{live}} \ne  \emptyset $.
+
+\subsection{The structure of one step}
+
+\textbf{Lemma 3.1.} Let $h$ be a node that is not a leaf, with box $A \times  B_1 \times  \cdots  \times  B_\ell $, and write $g_p$ for the turn indicators at $h$.
+
+\begin{itemize}
+\item (a) For every live $x$, the speaker at $h$ on the input $(x, y)$ does not depend on $y \in  Y(x)$. Call it $s(x)$; it is Alice or one of the indices $1, \dots , \ell $.
+\item (b) For every $j$ there is a set $C_j \subseteq  S_j$ such that, for live $x$, $s(x) = j$ if and only if $x_j \in  C_j$. Every pair of $B_j$ that contains a name of $C_j$ has $g_j = 1$, and every pair of $B_j$ that contains a name of $D_j = S_j \setminus  C_j$ has $g_j = 0$.
+\item (c) No pair of $B_j$ consists of a name of $C_j$ and a name of $D_j$.
+\item (d) The sets $A_j = \{x \in  A^{\mathrm{live}} : x_j \in  C_j\}$ ($j = 1, \dots , \ell $) are pairwise disjoint; $A_A = A^{\mathrm{live}} \setminus  \bigcup _j A_j$ is the set of live $x$ with $s(x) = $ Alice. If $x \in  A_j$ then $x_i \in  D_i$ for all $i \ne  j$; if $x \in  A_A$ then $x_i \in  D_i$ for all $i$.
+\item (e) Children. Put $B_i^{(A)} = B_i \cap  \{g_i = 0\}$ for all $i$, and, for a fixed $j$, $B_j^{(j)} = B_j \cap  \{g_j = 1\}$ and $B_i^{(j)} = B_i \cap  \{g_i = 0\}$ for $i \ne  j$. The live part of $A \cap  \{g_A = 1\}$ with respect to $(B_i^{(A)})_i$ is $A_A$, and the live part of $A \cap  \{g_A = 0\}$ with respect to $(B_i^{(j)})_i$ is $A_j$. Moreover $B_i^{(A)}(u) = B_i(u)$ for $u \in  D_i$, $B_j^{(j)}(u) = B_j(u)$ for $u \in  C_j$, and $B_i^{(j)}(u) = B_i(u)$ for $u \in  D_i$, $i \ne  j$.
+\end{itemize}
+
+Proof. (a) If $g_A(x) = 1$, Alice speaks on $(x, y)$ for every $y \in  Y(x)$, by (R1-i). Let $g_A(x) = 0$, and suppose that for $y, y' \in  Y(x)$ the speakers are $\mathrm{Bob}_i$ and $\mathrm{Bob}_j$ with $i \ne  j$; then $g_i(y_i) = 1$ and $g_j(y'_j) = 1$. Let $y'' \in  Y(x)$ have the $i$-th entry $y_i$, the $j$-th entry $y'_j$, and arbitrary other entries. The input $(x, y'')$ satisfies the promise and lies in the box, and two parties speak on it, contradicting (R1-i).
+
+(b) Let $u \in  S_j$, and let $x$ be live with $x_j = u$. If $s(x) = j$, then $\mathrm{Bob}_j$ speaks on $(x, y)$ for every $y \in  Y(x)$, and the $j$-th entry of $y$ ranges over $B_j(u)$; so $g_j = 1$ on $B_j(u)$. If $s(x) \ne  j$, then $\mathrm{Bob}_j$ does not speak on any of these inputs, so $g_j = 0$ on $B_j(u)$. As $B_j(u) \ne  \emptyset $, which of the two cases occurs depends only on $u$. Let $C_j$ be the set of the names $u \in  S_j$ of the former kind.
+
+(c) A pair of $B_j$ consisting of $u \in  C_j$ and $v \in  D_j$ would have $g_j = 1$ and $g_j = 0$ by (b).
+
+(d) $s(x)$ takes one value. If $x \in  A_j$ and $i \ne  j$, then $s(x) \ne  i$, so $x_i \notin  C_i$; similarly for $x \in  A_A$.
+
+(e) Let $x \in  A$ with $g_A(x) = 1$ be live with respect to $(B_i^{(A)})_i$. Then $x$ is live with respect to $(B_i)_i$, and $s(x) = $ Alice, so $x \in  A_A$. Conversely, if $x \in  A_A$ then $g_A(x) = 1$, $x_i \in  D_i$ for all $i$ by (d), and $B_i^{(A)}(x_i) = B_i(x_i) \ne  \emptyset $ by (b). Let $x \in  A$ with $g_A(x) = 0$ be live with respect to $(B_i^{(j)})_i$. Then $x$ is live with respect to $(B_i)_i$, and some pair of $B_j$ containing $x_j$ has $g_j = 1$, so $\mathrm{Bob}_j$ speaks on some input $(x, y)$ with $y \in  Y(x)$, and $s(x) = j$. Conversely, if $x \in  A_j$ then $g_A(x) = 0$, $x_j \in  C_j$, $x_i \in  D_i$ for $i \ne  j$, and the sets $B_i^{(j)}(x_i)$ equal $B_i(x_i) \ne  \emptyset $ by (b). The last sentence of (e) is contained in (b). $\square$
+
+The step from $h$ to its children thus has two parts. In the turn part, the live inputs of Alice are divided into the sets $A_A, A_1, \dots , A_\ell $ according to the speaker, and the factors are restricted to $B^{(A)}$ or $B^{(j)}$. In the bit part, either $A_A$ is split into $A_A \cap  \{f_A = 0\}$ and $A_A \cap  \{f_A = 1\}$, or $B_j^{(j)}$ is split into $B_j^{(j)} \cap  \{f_j = 0\}$ and $B_j^{(j)} \cap  \{f_j = 1\}$. Under (A1) the turn part is trivial (one of the sets is $A^{\mathrm{live}}$).
+
+\subsection{The convex body and the potential}
+
+Let $B \subseteq  Y$. A set $I \subseteq  V(B)$ is independent in $B$ if no pair of $B$ has both entries in $I$. For $L \subseteq  V(B)$ let $B[L]$ be the simple undirected graph on the vertex set $L$ in which $u$ and $v$ are adjacent if $(u, v) \in  B$ or $(v, u) \in  B$. For a probability distribution $P$ on $V(B)$ (when $B \ne  \emptyset $) we write $\sigma _B(P)$ for $\sigma _{B[V(B)]}(P)$, the largest mass of a set independent in $B$. Vectors $w \in  \mathbb{R}^X$ are written with entries $w(u)$, and $w(S) = \sum _{u \in  S} w(u)$; a distribution on $V(B)$ is regarded as a vector in $\mathbb{R}^X$ vanishing outside $V(B)$; $1_S$ is the indicator vector of $S$, and $w \cdot  1_S$ in the lemmas below denotes the entrywise product (the restriction of $w$ to $S$).
+
+Generators. $\gamma _B(P) = \varphi (1/\sigma _B(P)) \cdot  P$.
+
+Convex body. $K^{1}(B)$ is the convex hull of $0$ and of the generators $\gamma _B(P)$, $P$ a probability distribution on $V(B)$; that is, the set of all $\sum _s \lambda _s \gamma _B(P_s)$ with $\lambda _s \ge  0$ and $\sum _s \lambda _s \le  1$. For $B = \emptyset $, $K^{1}(B) = \{0\}$.
+
+The map $P \mapsto  \gamma _B(P)$ is continuous on the simplex ($\sigma _B$ is a maximum of linear functions and is at least $1/|V(B)|$), so the set of generators is compact, and $K^{1}(B)$ is compact and convex. Every $w \in  K^{1}(B)$ is nonnegative and vanishes outside $V(B)$.
+
+Support function. For $z \in  \mathbb{R}^X$, $z \ge  0$: $N^{1}_B(z) = \max  \{w \cdot  z : w \in  K^{1}(B)\} = \max _P \varphi (1/\sigma _B(P)) \cdot  \langle P, z\rangle $ for $B \ne  \emptyset $, and $N^{1}_\emptyset (z) = 0$.
+
+Potential. For $A \subseteq  X^\ell $ and $B_1, \dots , B_\ell  \subseteq  Y$,
+
+\[\Phi ^{1}(A; B_1, \dots , B_\ell ) = \max  \{ \sum _{x \in  A} \prod _{i=1}^{\ell } w_i(x_i) : w_i \in  K^{1}(B_i) \text{ for } i = 1, \dots , \ell  \}.\]
+
+Since the $w_i$ vanish outside $V(B_i)$, only the live elements of $A$ contribute: $\Phi ^{1}(A; B) = \Phi ^{1}(A^{\mathrm{live}}; B)$, and $\Phi ^{1}(A; B) > 0$ implies $A^{\mathrm{live}} \ne  \emptyset $. For a node $v$ with box $A \times  B_1 \times  \cdots  \times  B_\ell $ we write $\Phi ^{1}(v) = \Phi ^{1}(A; B_1, \dots , B_\ell )$. If $\Phi ^{1}(v) > 0$, the box of $v$ contains an input satisfying the promise.
+
+\subsection{The root}
+
+\textbf{Lemma 3.2.} $\Phi ^{1}(X^\ell ; Y, \dots , Y) \ge  (2 + n \ln  2)^\ell $.
+
+Proof. $V(Y) = X$, and the graph $Y[X]$ is complete, so the nonempty independent sets are the singletons. For the uniform distribution $U$ on $X$, $\sigma _Y(U) = 2^{-n}$ and $\gamma _Y(U) = (2 + n \ln  2) \cdot  U$, of total mass $2 + n \ln  2$. With $w_i = \gamma _Y(U)$ for all $i$, $\sum _{x \in  X^\ell } \prod _i w_i(x_i) = (2 + n \ln  2)^\ell $. $\square$
+
+\subsection{Restriction}
+
+\textbf{Lemma 3.3.} Let $B' \subseteq  B \subseteq  Y$ and $S' \subseteq  X$ be such that $B'(u) = B(u) \ne  \emptyset $ for every $u \in  S'$. If $w \in  K^{1}(B)$ then $w \cdot  1_{S'} \in  K^{1}(B')$.
+
+Proof. It suffices to treat a generator $\gamma _B(P)$. Let $\kappa  = 1/\sigma _B(P)$ and $\pi  = P(S')$. If $\pi  = 0$ the restriction is 0. Otherwise let $Q = P \cdot  1_{S'}/\pi $, a probability distribution on $S' \subseteq  V(B')$. A pair with both entries in $S'$ belongs to $B$ if and only if it belongs to $B'$; so if $I$ is independent in $B'$, then $I \cap  S'$ is independent in $B$, and $Q(I) = P(I \cap  S')/\pi  \le  \sigma _B(P)/\pi $. Hence $1/\sigma _{B'}(Q) \ge  \max (1, \kappa \pi )$, and
+
+$\gamma _B(P) \cdot  1_{S'} = \varphi (\kappa ) \pi  \cdot  Q = \theta  \cdot  \gamma _{B'}(Q)$ with $\theta  = \varphi (\kappa ) \pi  / \varphi (1/\sigma _{B'}(Q)) \le  \varphi (\kappa ) \pi  / \varphi (\max (1, \kappa \pi )) \le  1$
+
+by ($\varphi$1) and ($\varphi$4). So the restriction of a generator of $K^{1}(B)$ is a multiple, with a factor in $[0, 1]$, of a generator of $K^{1}(B')$; convex combinations with 0 are preserved. $\square$
+
+\subsection{Separated sets, and the turn part of a step}
+
+Let $B \subseteq  Y$, $B \ne  \emptyset $, and fix a representation $w = \sum _s \lambda _s \gamma _B(P_s)$ of a vector $w \in  K^{1}(B)$ ($\lambda _s \ge  0$, $\sum _s \lambda _s \le  1$), with $\kappa _s = 1/\sigma _B(P_s)$. For $T \subseteq  V(B)$ put $\pi _s(T) = P_s(T)$ and $\alpha _s(T) = \max  \{P_s(I) : I \subseteq  T \text{ independent } \text{ in } B\}$, and
+
+\[\rho (T) = \sum _s \lambda _s \cdot  \varphi (\kappa _s) \cdot  \pi _s(T) / \varphi (\pi _s(T)/\alpha _s(T)),\]
+
+where the terms with $\pi _s(T) = 0$ are 0. If $\pi _s(T) > 0$ then $0 < \alpha _s(T) \le  \pi _s(T)$ (a single name of positive mass is independent), so the terms are defined.
+
+\textbf{Lemma 3.4.} (1) If $\rho (T) > 0$ then $w \cdot  1_T / \rho (T) \in  K^{1}(B)$; if $\rho (T) = 0$ then $w \cdot  1_T = 0$.
+
+(2) If $C, D \subseteq  V(B)$ are disjoint and no pair of $B$ consists of a name of $C$ and a name of $D$, then $\rho (C) + \rho (D) \le  1$. In particular $\rho (T) \le  1$ for every $T \subseteq  V(B)$.
+
+Proof. (1) For $s$ with $\pi _s(T) > 0$ let $Q_s = P_s \cdot  1_T/\pi _s(T)$. If $I$ is independent in $B$, so is $I \cap  T$, hence $\sigma _B(Q_s) = \alpha _s(T)/\pi _s(T)$ and $\gamma _B(Q_s) = \varphi (\pi _s(T)/\alpha _s(T)) \cdot  Q_s$. Therefore
+
+\[\gamma _B(P_s) \cdot  1_T = [\varphi (\kappa _s) \pi _s(T) / \varphi (\pi _s(T)/\alpha _s(T))] \cdot  \gamma _B(Q_s),\]
+
+and $w \cdot  1_T$ is a combination of the generators $\gamma _B(Q_s)$ with nonnegative coefficients whose sum is $\rho (T)$.
+
+(2) We show that for each $s$ the two terms with index $s$ add up to at most $\lambda _s$. Write $\pi  = \pi _s(C)$, $\pi ' = \pi _s(D)$, $\alpha  = \alpha _s(C)$, $\alpha ' = \alpha _s(D)$, $\kappa  = \kappa _s$. The union of a set independent in $B$ contained in $C$ and one contained in $D$ is independent in $B$, so $\alpha  + \alpha ' \le  \sigma _B(P_s) = 1/\kappa  \le  1$; also $\pi  + \pi ' \le  1$. In the notation of ($\varphi$3), the two terms are $\lambda _s \varphi (\kappa ) \psi (\pi , \alpha )$ and $\lambda _s \varphi (\kappa ) \psi (\pi ', \alpha ')$. If $\pi  > 0$ and $\pi ' > 0$, then by ($\varphi$3)
+
+\[\psi (\pi , \alpha ) + \psi (\pi ', \alpha ') \le  \psi (\pi  + \pi ', \alpha  + \alpha ') \le  \psi (1, \alpha  + \alpha ') \le  \psi (1, 1/\kappa ) = 1/\varphi (\kappa ),\]
+
+where the argument is increased to 1 in the former variable and then to $1/\kappa $ in the latter; in this order the points stay in the cone $\Gamma $. If $\pi ' = 0$ and $\pi  > 0$, the term for $D$ is 0 and $\psi (\pi , \alpha ) \le  \psi (1, \alpha ) \le  \psi (1, 1/\kappa )$ in the same way; the case $\pi  = 0$ is symmetric. The last statement is the case $D = \emptyset $. $\square$
+
+\textbf{Lemma 3.5} (the turn part costs nothing). In the situation and notation of Lemma 3.1,
+
+\[\Phi ^{1}(A; B_1, \dots , B_\ell ) \le  \max  ( \Phi ^{1}(A_A; B^{(A)}), \max _j \Phi ^{1}(A_j; B^{(j)}) ),\]
+
+where $B^{(A)}$ and $B^{(j)}$ stand for the $\ell $-tuples of Lemma 3.1 (e).
+
+Proof. If $A^{\mathrm{live}} = \emptyset $ the left-hand side is 0; assume $A^{\mathrm{live}} \ne  \emptyset $, so that all $S_i$ and all $B_i$ are nonempty. Let $w_i \in  K^{1}(B_i)$ attain the maximum on the left, fix representations of the $w_i$, and let $\rho _i$ be the corresponding functions. Let $J = \{j : C_j \ne  \emptyset \}$; for $i \notin  J$, $D_i = S_i$. By Lemma 3.1 (d),
+
+\[\Phi ^{1}(A; B) = \sum _{x \in  A_A} \prod _i (w_i \cdot  1_{D_i})(x_i) + \sum _{j \in  J} \sum _{x \in  A_j} (w_j \cdot  1_{C_j})(x_j) \cdot  \prod _{i \ne  j} (w_i \cdot  1_{D_i})(x_i).\]
+
+For $i \in  J$, Lemma 3.4 (1) gives $w_i \cdot  1_{D_i} = \rho _i(D_i) \cdot  \tilde w_i$ with $\tilde w_i \in  K^{1}(B_i)$ vanishing outside $D_i$ (if $\rho _i(D_i) = 0$ take $\tilde w_i = 0$), and by Lemma 3.3, whose assumption holds by Lemma 3.1 (e), $\tilde w_i \in  K^{1}(B_i \cap  \{g_i = 0\})$. In the same way $w_j \cdot  1_{C_j} = \rho _j(C_j) \cdot  \hat w_j$ with $\hat w_j \in  K^{1}(B_j \cap  \{g_j = 1\})$. For $i \notin  J$, Lemma 3.3 gives directly $\tilde w_i := w_i \cdot  1_{D_i} \in  K^{1}(B_i \cap  \{g_i = 0\})$. Inserting these vectors, the sum over $A_A$ is at most $\prod _{i \in  J} \rho _i(D_i) \cdot  \Phi ^{1}(A_A; B^{(A)})$, and the sum over $A_j$ is at most $\rho _j(C_j) \prod _{i \in  J, i \ne  j} \rho _i(D_i) \cdot  \Phi ^{1}(A_j; B^{(j)})$. So $\Phi ^{1}(A; B)$ is at most the maximum on the right multiplied by
+
+\[\prod _{i \in  J} \rho _i(D_i) + \sum _{j \in  J} \rho _j(C_j) \prod _{i \in  J, i \ne  j} \rho _i(D_i) \le  \prod _{i \in  J} (\rho _i(D_i) + \rho _i(C_i)) \le  1.\]
+
+The middle inequality holds because the left-hand side consists of some of the terms of the expanded product, all of which are nonnegative; the last one is Lemma 3.4 (2), whose assumption holds for $C_i$ and $D_i$ by Lemma 3.1 (c). $\square$
+
+\subsection{A bit of Alice}
+
+\textbf{Lemma 3.6.} If $A = A_0 \sqcup  A_1$ then $\Phi ^{1}(A; B_1, \dots , B_\ell ) \le  \Phi ^{1}(A_0; B_1, \dots , B_\ell ) + \Phi ^{1}(A_1; B_1, \dots , B_\ell )$.
+
+Proof. For weights attaining the maximum for $A$, the sum over $A$ is the sum over $A_0$ plus the sum over $A_1$, and each of these is at most the corresponding maximum. $\square$
+
+\subsection{A bit of a Bob}
+
+For $B \subseteq  Y$, $z \in  \mathbb{R}^X$ with $z \ge  0$, and $u > 0$ let $L_u = L_u(z, B) = \{x \in  V(B) : z_x \ge  u\}$, and put
+
+\[W_B(z) = \sup  \{u \cdot  \varphi (\chi _f(B[L_u])) : u > 0, L_u \ne  \emptyset \},\]
+
+with $W_B(z) = 0$ if all $L_u$ are empty. The supremum is over finitely many values, since $L_u$ takes finitely many values and is constant on intervals closed on the right.
+
+\textbf{Lemma 3.7.} For every $B \subseteq  Y$ and $z \ge  0$: $W_B(z) \le  N^{1}_B(z) \le  c_1 \cdot  W_B(z)$, with $c_1 = e/(e - 1) + 1/2$.
+
+Proof. If $B = \emptyset $ or $z$ vanishes on $V(B)$, all three quantities are 0. Assume otherwise.
+
+Lower bound. Let $L_u \ne  \emptyset $. By ($\sigma$2) there is a distribution $P$ on $V(B)$ with $P(L_u) = 1$ and $1/\sigma _B(P) \ge  \chi _f(B[L_u])$. Then $\langle P, z\rangle  \ge  u$, and $N^{1}_B(z) \ge  \gamma _B(P) \cdot  z \ge  u \cdot  \varphi (\chi _f(B[L_u]))$.
+
+Upper bound. Let $W = W_B(z) > 0$ and $z_{\max} = \max  \{z_x : x \in  V(B)\} > 0$. Taking $u = z_{\max}$ in the definition of $W$ gives $W \ge  2 z_{\max}$. For $0 < u \le  z_{\max}$ the set $L_u$ is nonempty and $u \cdot  \varphi (\chi _f(B[L_u])) \le  W$, that is, $\chi _f(B[L_u]) \le  \exp (W/u - 2)$. Let $P$ be a distribution on $V(B)$, $\kappa  = 1/\sigma _B(P)$ and $\varphi  = \varphi (\kappa ) \ge  2$. We claim that for every $t > 0$
+
+\[\langle P, z\rangle  \le  t + (1/\kappa ) \cdot  (W/2) \cdot  \exp (W/t - 2).\]
+
+If $t \ge  z_{\max}$ this holds because $\langle P, z\rangle  \le  z_{\max}$. Let $t < z_{\max}$. For $x \in  V(B)$, $z_x \le  t + \int _t^{z_{\max}} 1_{L_u}(x) \,du$, so $\langle P, z\rangle  \le  t + \int _t^{z_{\max}} P(L_u) \,du$. By ($\sigma$1), $P(L_u) \le  \chi _f(B[L_u])/\kappa  \le  \exp (W/u - 2)/\kappa  \le  \exp (W/t - 2)/\kappa $ for $t \le  u \le  z_{\max}$, and the interval has length less than $z_{\max} \le  W/2$. This proves the claim. Now $\varphi  - \ln  \varphi  \ge  2 - \ln  2 > 0$; take $t = W/(\varphi  - \ln  \varphi )$. Then $W/t - 2 = \ln  \kappa  - \ln  \varphi $, so $\exp (W/t - 2) = \kappa /\varphi $, and
+
+\[\varphi  \cdot  \langle P, z\rangle  \le  W \cdot  [ \varphi /(\varphi  - \ln  \varphi ) + 1/2 ] \le  W \cdot  [ e/(e - 1) + 1/2 ],\]
+
+because $(\ln  \varphi )/\varphi  \le  1/e$. Taking the maximum over $P$ gives $N^{1}_B(z) \le  c_1 W$. $\square$
+
+\textbf{Lemma 3.8.} If $B = B^{0} \sqcup  B^{1}$ then $W_B(z) \le  W_{B^{0}}(z) + W_{B^{1}}(z)$ for every $z \ge  0$.
+
+Proof. Let $u > 0$ with $L = L_u(z, B) \ne  \emptyset $. For $c \in  \{0, 1\}$, $L_u(z, B^c) = L \cap  V(B^c)$; let $G^c$ be the graph on the vertex set $L$ whose edges are the edges of $B^c[L \cap  V(B^c)]$. Then $B[L] = G^{0} \cup  G^{1}$, and $\chi _f(B[L]) \le  \chi _f(G^{0}) \cdot  \chi _f(G^{1})$ by ($\chi$1). If $L \cap  V(B^c) \ne  \emptyset $, then $G^c$ is $B^c[L \cap  V(B^c)]$ with isolated vertices added, and $\chi _f(G^c) = \chi ^c := \chi _f(B^c[L \cap  V(B^c)])$ by (F3); if $L \cap  V(B^c) = \emptyset $, then $G^c$ has no edges and $\chi _f(G^c) = 1$. The set $L$ meets $V(B^{0})$ or $V(B^{1})$. If it meets both, then $\varphi (\chi ^{0} \chi ^{1}) = \varphi (\chi ^{0}) + \varphi (\chi ^{1}) - 2$, and $u \cdot  \varphi (\chi _f(B[L])) \le  u \cdot  \varphi (\chi ^{0}) + u \cdot  \varphi (\chi ^{1}) \le  W_{B^{0}}(z) + W_{B^{1}}(z)$. If it meets only $V(B^{0})$, then $u \cdot  \varphi (\chi _f(B[L])) \le  u \cdot  \varphi (\chi ^{0}) \le  W_{B^{0}}(z)$; similarly for $B^{1}$. $\square$
+
+\textbf{Lemma 3.9.} If $B_j = B^{0} \sqcup  B^{1}$ for some $j$, then
+
+\[\Phi ^{1}(A; B_1, \dots , B_j, \dots , B_\ell ) \le  c_1 \cdot  (\Phi ^{1}(A; B_1, \dots , B^{0}, \dots , B_\ell ) + \Phi ^{1}(A; B_1, \dots , B^{1}, \dots , B_\ell )).\]
+
+Proof. By Lemmas 3.7 and 3.8, for every $z \ge  0$,
+
+\[N^{1}_B(z) \le  c_1 W_B(z) \le  c_1 (W_{B^{0}}(z) + W_{B^{1}}(z)) \le  c_1 (N^{1}_{B^{0}}(z) + N^{1}_{B^{1}}(z)),\]
+
+where $B = B_j$. Let $E = c_1 \cdot  (K^{1}(B^{0}) + K^{1}(B^{1}))$ (Minkowski sum); it is compact and convex, and $\max _{t \in  E} t \cdot  z = c_1 (N^{1}_{B^{0}}(z) + N^{1}_{B^{1}}(z))$ for $z \ge  0$. We claim that every $w \in  K^{1}(B)$ satisfies $w \le  t$ entrywise for some $t \in  E$. Otherwise $w$ does not belong to the closed convex set $E - \mathbb{R}^X_{\ge  0}$, and by the separation theorem there is $z \in  \mathbb{R}^X$ with $w \cdot  z$ larger than the supremum of $t' \cdot  z$ over $t' \in  E - \mathbb{R}^X_{\ge  0}$. This supremum is finite only if $z \ge  0$, and then it equals $\max _{t \in  E} t \cdot  z$; so $w \cdot  z > c_1 (N^{1}_{B^{0}}(z) + N^{1}_{B^{1}}(z)) \ge  N^{1}_B(z) \ge  w \cdot  z$, a contradiction.
+
+Let $w_1, \dots , w_\ell $ attain the maximum on the left, and let $w_j \le  c_1 (v^{0} + v^{1})$ with $v^c \in  K^{1}(B^c)$. The sum $\sum _{x \in  A} \prod _i w_i(x_i)$ is linear in $w_j$ with nonnegative coefficients, so it is at most $c_1$ times the sum of the two expressions in which $w_j$ is replaced by $v^{0}$ and by $v^{1}$; these are at most the two maxima on the right. $\square$
+
+\subsection{Leaves}
+
+Let $B \subseteq  Y$. A name $u \in  V(B)$ is pure in $B$ if it is the left entry of every pair of $B$ that contains it, or the right entry of every pair of $B$ that contains it.
+
+\textbf{Lemma 3.10.} Let $\lambda $ be a leaf with box $A \times  B_1 \times  \cdots  \times  B_\ell $. Then $\Phi ^{1}(\lambda ) \le  (2 + \ln  2)^\ell $.
+
+Proof. If $A^{\mathrm{live}} = \emptyset $ then $\Phi ^{1}(\lambda ) = 0$. Assume $A^{\mathrm{live}} \ne  \emptyset $.
+
+Purity. Let $u \in  S_i$, and let $x \in  A^{\mathrm{live}}$ with $x_i = u$. For every $r \ne  i$ fix a pair $p_r \in  B_r(x_r)$. For every pair $p \in  B_i(u)$, the input consisting of $x$, of the pairs $p_r$ ($r \ne  i$) and of $p$ lies in the box of $\lambda $ and satisfies the promise, so its run ends at $\lambda $. The $i$-th output of Alice at $\lambda $ is a function of $x$, and it has to be 1 if $u$ is the left entry of $p$ and 0 if $u$ is the right entry of $p$. So every name of $S_i$ is pure in $B_i$.
+
+Hence $S_i = S_i^{+} \sqcup  S_i^{-}$, where the names of $S_i^{+}$ occur in $B_i$ only as left entries and those of $S_i^{-}$ only as right entries. Each of the two sets is independent in $B_i$: a pair of $B_i$ with both entries in $S_i^{+}$ would contain one of them as its right entry.
+
+The potential. Let $P$ be a distribution on $V(B_i)$ and $\sigma  = \sigma _{B_i}(P)$. Then $P(S_i) \le  \min (1, 2\sigma )$, and $\gamma _{B_i}(P)(S_i) \le  (2 - \ln  \sigma ) \cdot  \min (1, 2\sigma ) \le  2 + \ln  2$: for $\sigma  \ge  1/2$ because $2 - \ln  \sigma  \le  2 + \ln  2$, and for $\sigma  \le  1/2$ because $2\sigma (2 - \ln  \sigma )$ is increasing in $\sigma $ (its derivative is $2(1 - \ln  \sigma ) > 0$). So $w_i(S_i) \le  2 + \ln  2$ for every $w_i \in  K^{1}(B_i)$, and
+
+$\sum _{x \in  A} \prod _i w_i(x_i) = \sum _{x \in  A^{\mathrm{live}}} \prod _i w_i(x_i) \le  \sum _{x \in  S_1 \times  \cdots  \times  S_\ell } \prod _i w_i(x_i) = \prod _i w_i(S_i) \le  (2 + \ln  2)^\ell $. $\square$
+
+The restriction to live elements is needed: an element of $A$ that is not live is not constrained by the promise.
+
+Proof of the elementary bound of Remark 1.2. Let $i$ be fixed. By induction along a path from the root, as long as $\mathrm{Bob}_i$ has not broadcast a bit, $B_i(x_i)$ consists of all pairs of $Y$ containing $x_i$, for every live $x$ of the box: this holds at the root, and it is preserved by a step in which another party speaks, by the last sentence of Lemma 3.1 (e) (a live element of a child is live at the parent, and lies in $A_A$ or in $A_j$ according to the speaker). At a leaf reached by an input $(x, y)$ satisfying the promise, $x$ is live and $x_i$ is pure in $B_i$ by the proof of Lemma 3.10; so $B_i(x_i)$ cannot contain both $(x_i, v)$ and $(v, x_i)$, and $\mathrm{Bob}_i$ has broadcast a bit on the way. $\square$
+
+\subsection{Conclusion of the proof}
+
+Start at the root $v_0$, where $\Phi ^{1}(v_0) \ge  (2 + n \ln  2)^\ell  > 0$ by Lemma 3.2. Let $v$ be a node that is not a leaf, with $\Phi ^{1}(v) > 0$. By Lemma 3.5 one of the parts, $A_A$ or some $A_j$, has potential at least $\Phi ^{1}(v)$ with respect to the restricted factors.
+
+\begin{itemize}
+\item If it is $A_A$: by Lemma 3.6 there is a bit $\beta $ with $\Phi ^{1}(A_A \cap  \{f_A = \beta \}; B^{(A)}) \ge  \Phi ^{1}(v)/2$. By Lemma 3.1 (e), this is the potential of the child of $v$ in which Alice broadcasts $\beta $.
+\item If it is $A_j$: by Lemma 3.9, applied to the split of $B_j^{(j)}$ by the bit $f_j$, there is a bit $\beta $ such that the potential of $A_j$ with respect to the factors $B_j^{(j)} \cap  \{f_j = \beta \}$ and $B_i^{(j)}$ ($i \ne  j$) is at least $\Phi ^{1}(v)/(2 c_1)$. By Lemma 3.1 (e), this is the potential of the child of $v$ in which $\mathrm{Bob}_j$ broadcasts $\beta $ (the live elements of that child lie in $A_j$).
+\end{itemize}
+
+In both cases the child has positive potential, so its box contains an input satisfying the promise, and the child is a node. Move to this child. The path obtained in this way ends at a leaf $\lambda $. If $a$ and $b$ are the numbers of bits of Alice and of the Bobs on this path, then by Lemma 3.10
+
+\[(2 + \ln  2)^\ell  \ge  \Phi ^{1}(\lambda ) \ge  (2 + n \ln  2)^\ell  \cdot  2^{-a} \cdot  (2 c_1)^{-b} > 0,\]
+
+and some input satisfying the promise reaches $\lambda $. Taking logarithms, $a + c_B \cdot  b \ge  \ell  \cdot  \log_2((2 + n \ln  2)/(2 + \ln  2))$ with $c_B = \log_2(2 c_1) = 2.05795\dots $.
+
+Arithmetic. $c_1 = 2.08197\dots $, so $c_B < 2.058 < 2.06$. For every $n \ge  1$, $(2 + n \ln  2)/(2 + \ln  2) > n \cdot  \ln  2/(2 + \ln  2)$, and $\log_2(\ln  2/(2 + \ln  2)) = -1.95805\dots  > -1.96$; this gives the simplified right-hand side $\ell  \cdot  (\log_2 n - 1.96)$. The bound on $T$ follows from $c_B \cdot  T \ge  c_B \cdot  (a + b) \ge  a + c_B \cdot  b$ (if the right-hand side is negative there is nothing to show). The thresholds of Remark 1.2: $\log_2((2 + n \ln  2)/(2 + \ln  2))/c_B$ is $0.9872$ for $n = 13$ and $1.0300$ for $n = 14$; $(\log_2 n - 1.96)/2.06$ is $0.9903$ for $n = 16$ and $1.0327$ for $n = 17$. This proves Theorem 1. $\square$
+
+\subsection{Proof of Theorem 2}
+
+(i) In Sections 3.1 to 3.10 the set $Y$ of all pairs is used only at the root (Lemma 3.2); Lemma 3.1 and Lemmas 3.3 to 3.10 hold for arbitrary sets of pairs. Let $D \ne  \emptyset $ and $\chi  = \chi _f(G_D)$; then $V(D)$ has at least two names and $\chi  \ge  2$. By ($\sigma$2), applied with $L = V(D)$, and ($\sigma$1) there is a distribution $P_0$ on $V(D)$ with $\sigma _D(P_0) = 1/\chi $. With $w_i = \gamma _D(P_0)$ for all $i$, the potential at the root is at least $(2 + \ln  \chi )^\ell $. The rest of the proof is unchanged. The assumption $D \ne  \emptyset $ is needed: for $D = \emptyset $ no input satisfies the promise and the right-hand side is not defined. (If all pairs of $D$ are directed from one set of names to a disjoint set of names, then $\chi _f(G_D) = 2$, the right-hand side is 0, and the cost is 0.)
+
+(ii) Only Lemma 3.10 uses the output. Suppose that at a leaf $\lambda $ the output of Alice, a function of $x$ and $\lambda $, equals the XOR of the $\ell $ values on all inputs of the box that satisfy the promise. In the purity argument, fix the live $x$ with $x_i = u$ and the pairs $p_r \in  B_r(x_r)$ for $r \ne  i$. For every $p \in  B_i(u)$, the value $P_D(u, p)$ is the XOR of the output at $(x, \lambda )$ and of the values in the coordinates $r \ne  i$, which are fixed; so it does not depend on $p$, and $u$ is pure in $B_i$. Hence Lemma 3.10 holds, and with it the bounds. Moreover, at every leaf Alice can read each of the $\ell $ values from $x$ and $\lambda $: the box of $\lambda $ is determined by the protocol and $\lambda $, and the $i$-th value is the side on which $x_i$ occurs in the pairs of $B_i(x_i)$. So the same tree, with only the output rule changed, is a protocol for $P_D^\ell $; conversely a protocol for $P_D^\ell $ computes the XOR.
+
+(iii) The protocols of M3 described in Section 1.1 are protocols of M2 in the sense of (R1), of the same cost.
+
+(iv) In (R2), the argument of Lemma 3.1 (a) shows that for a live $x$ at a transcript $h$ one of three cases holds for all $y \in  Y(x)$ simultaneously: Alice speaks, a fixed $\mathrm{Bob}_j$ speaks, or nobody speaks and the protocol has ended. Lemma 3.1 (b) to (e) hold with the same proofs; let $A_{\mathrm{end}}$ be the set of live $x$ of the third kind. Its elements have $x_i \in  D_i$ for all $i$, and the purity argument of Lemma 3.10 applies to them (the output is a function of $(x, h)$, and all $y \in  Y(x)$ end at $h$), so the sum over $A_{\mathrm{end}}$ of $\prod _i w_i(x_i)$ is at most $(2 + \ln  2)^\ell $ for all $w_i \in  K^{1}(B_i^{(A)})$. In the proof of Lemma 3.5 the set $A_{\mathrm{end}}$ is treated together with $A_A$, and one obtains
+
+\[\Phi ^{1}(v) \le  \max  ( (2 + \ln  2)^\ell  + \Phi ^{1}(A_A; B^{(A)}), \max _j \Phi ^{1}(A_j; B^{(j)}) ).\]
+
+As long as $\Phi ^{1}(v) \ge  2 (2 + \ln  2)^\ell $, the node has a child with potential at least $\Phi ^{1}(v)/4$ reached by a bit of Alice (if the maximum is attained by the former expression, $\Phi ^{1}(A_A; B^{(A)}) \ge  \Phi ^{1}(v)/2$) or a child with potential at least $\Phi ^{1}(v)/(2 c_1)$ reached by a bit of a Bob. Follow such children from the root and stop at the earliest node $v$ with $\Phi ^{1}(v) < 2 (2 + \ln  2)^\ell $. If the root is such a node, the right-hand side of (iv) is negative. Otherwise $(2 + n \ln  2)^\ell  \le  4^a (2 c_1)^b \cdot  2 (2 + \ln  2)^\ell $ for the numbers $a$ and $b$ of bits up to $v$, and $\Phi ^{1}(v) > 0$, so an input satisfying the promise reaches $v$. The node $v$ need not be a leaf; the inequality concerns the bits broadcast on the run of that input up to $v$. $\square$
+
+\section{Remarks}
+
+\textbf{Remark 4.1} (the requirements in (R1)). (i) One bit per step. Suppose that the names of the speakers are visible and that a party could take a turn with a message of length zero. By Lemma 3.1, a turn divides the live inputs of Alice into the parts $A_A, A_1, \dots , A_\ell $, and all parties learn which part contains $x$. With messages of length zero such divisions could be repeated at no cost; the count of bits in Section 3.10, in which the turn part of a step is paid for by the bit that follows it, would not be available. The convention of [HK17] that messages are drawn from a prefix code suggests that every message has at least one bit. (ii) The end is determined by the transcript. If the end may depend on the input of Alice, Theorem 2 (iv) gives a bound of the same order. A reading in which a Bob stays silent depending on his own input, and the protocol ends when nobody speaks, is not covered by Theorem 1 or by Theorem 2 (iv). (iii) Synchronous protocols are not covered.
+
+\textbf{Remark 4.2} (what the choice of the speaker can convey). By Lemma 3.1, on the inputs satisfying the promise the speaker at a transcript is a function of the input $x$ of Alice alone. The event that $\mathrm{Bob}_j$ is the speaker is known to Alice (from $x_j$) and to $\mathrm{Bob}_j$ (from his pair); what the other Bobs learn concerns $x$. If $A^{\mathrm{live}}$ is a product over the coordinates, at most one of the sets $C_j$ is nonempty (two nonempty sets $C_i$, $C_j$ with $i \ne  j$ would give a live $x$ with $x_i \in  C_i$ and $x_j \in  C_j$, contradicting Lemma 3.1 (d)), so the choice is between Alice and one Bob. More precisely, two sets $C_i$ and $C_j$ with $i \ne  j$ can be nonempty only if $A^{\mathrm{live}}$ is not a product and the graphs $B_i[S_i]$ and $B_j[S_j]$ are disconnected: a live $x$ with $x_i \in  C_i$ has $x_j \in  D_j$, so $C_j$ and $D_j$ are both nonempty, and no pair of $B_j$ joins them (Lemma 3.1 (c)). At the root $A^{\mathrm{live}}$ is a product and these graphs are complete. A product is turned into a set that is not a product only by a bit of Alice, and, as in the argument at the end of Section 3.9, the graph $B_j[S_j]$ stays complete as long as $\mathrm{Bob}_j$ has not broadcast a bit. So such a step requires earlier bits of Alice, of $\mathrm{Bob}_i$ and of $\mathrm{Bob}_j$. Lemma 3.5 does not depend on the number of nonempty sets $C_j$.
+
+\textbf{Remark 4.3} (models in which the argument stops). (i) The two-party model M1. There one Bob holds all of $y_1, \dots , y_\ell $, a bit of Bob may depend on all pairs, and the set of his inputs consistent with a transcript is an arbitrary subset of $Y^\ell $. Lemma 3.9 (linearity in one factor) and Lemma 3.10 (purity of the projections at a leaf, obtained by exchanging the pairs in the other coordinates) both use the product structure and have no counterpart. This is as it must be, since according to [HK17] (stated there without proof) the cost of $\mathrm{INBA}^\ell $ in M1 is $O(\ell  + \log  \ell  \cdot  \log  n)$. (ii) The problem with the roles exchanged. For $\mathrm{NBA}^\ell $ in M2 (Alice holds $\ell $ pairs, $\mathrm{Bob}_i$ holds a name), [HK17] note that the protocol of [FKNN95], of cost $O(\ell  + \log  n \cdot  \log  \ell )$, can be run in M2. The analogue of the argument of Appendix A gives nothing there, and it stops at the root. With the roles exchanged, the sets of Alice are sets of pairs and the analogous price of a set of pairs is the logarithm of the fractional chromatic number of the graph it forms on the names of Bob. For every nonzero $r \in  \{0,1\}^n$ the set $E_r$ of the pairs $(u, v)$ with $\langle r, u\rangle  \ne  \langle r, v\rangle $ (inner product modulo 2) forms a bipartite graph (one bit $\langle r, y\rangle $ of Bob separates its two classes), so its price is 1. Every pair lies in $2^{n-1}$ of the $2^n - 1$ sets $E_r$, so every weight $w \ge  0$ on the pairs with $w(E_r) \le  1$ for all $r$ has total mass less than 2, and the value of the potential at the root is less than $2^\ell $. (iii) Randomized protocols are not considered.
+
+\textbf{Remark 4.4} (the constants; computations are not part of the proof). (i) The constant 2 in $\varphi $. For $\varphi _c(t) = c + \ln  t$, the function $t/\varphi _c(t)$ has second derivative of the sign of $2 - c - \ln  t$; it is concave on $[1, \infty )$ if and only if $c \ge  2$. With $c = 1.5$ in place of 2, the conclusion of Lemma 3.4 (2) fails: let $B$ consist of two disjoint pairs, let $P$ give mass $1/2$ to one name of the one pair and $1/4$ to each name of the other pair (so $\sigma _B(P) = 3/4$), let $C$ consist of the name of mass $1/2$ and $D$ of the two names of the other pair; the two terms are $0.5959$ and $0.4076$, with sum $1.0035$. (With the constant 2 they are $0.5719$ and $0.4247$.) (ii) The constant $c_1$ of Lemma 3.7. In the proof the integrand is bounded by its value at the left end of the interval, which is coarse; no attempt is made here to lower $c_1$. The constant 1 is not possible in the upper bound of Lemma 3.7: for the complete graph on ten names with $z_k = 1/\varphi (k)$ on the $k$-th name, $W_B(z) = 1$, while the uniform distribution on the ten names gives $N^{1}_B(z) \ge  (\varphi (10)/10) \cdot  \sum _{k \le  10} 1/\varphi (k) = 1.2904\dots $. (iii) The constant 240 of Theorem 3 is the product $2 \cdot  3 \cdot  8 \cdot  5$ of the losses in the steps ($\Lambda$1), ($\Lambda$3), ($\Lambda$4), ($\Lambda$5) of Lemma A.5, and it is coarse. The proof of Theorem 1 does not use Lemma A.5.
+
+\textbf{Remark 4.5} (Proposition 4: the protocol, and the cost of one copy). This remark is under (A1).
+
+The protocol for $\mathrm{INBA}^3$ with $n = 3$. Divide the eight names into four classes $Q^0, Q^1, Q^2, Q^3$ of two names each. For $x = (x_1, x_2, x_3)$ there is an index $j$ such that no $x_i$ lies in $Q^j$, since three names meet at most three classes; that is, the four boxes $(X \setminus  Q^j)^3$, each with sides of six names, cover $X^3$. Alice broadcasts such an index $j$ (two bits). For each $j$ fix distinct two-element subsets $U_x \subseteq  \{1, 2, 3, 4\}$ for the six names $x \in  X \setminus  Q^j$ (there are six such subsets), and colour the pairs of $Y$ with four colours as follows: a pair $(u, v)$ with $u, v \notin  Q^j$ receives a colour of $U_u \setminus  U_v$; a pair with $u \notin  Q^j$, $v \in  Q^j$ a colour of $U_u$; a pair with $u \in  Q^j$, $v \notin  Q^j$ a colour outside $U_v$; the remaining pairs any colour. Then, for a name $x \notin  Q^j$, the pairs with left entry $x$ have colours in $U_x$ and the pairs with right entry $x$ have colours outside $U_x$. After the message of Alice, $\mathrm{Bob}_1$, $\mathrm{Bob}_2$, $\mathrm{Bob}_3$ broadcast in this order the colours of their pairs in the colouring for $j$ (two bits each), and Alice outputs, for each $i$, the value 1 if the colour of $\mathrm{Bob}_i$ lies in $U_{x_i}$ and 0 otherwise. The order of the speakers and the lengths of the messages are fixed, so (A1) holds; the cost is $2 + 3 \cdot  2 = 8$ on every input.
+
+The cost of one copy is 3. The upper bound is the protocol of Section 1.2 ($\lceil \log_2 3\rceil  + 1 = 3$). For the lower bound, consider a protocol for one copy satisfying (A1), of depth at most 2, on $N \ge  2$ names. At a leaf with box $A \times  B$, every name of $A$ that occurs in a pair of $B$ is pure in $B$; this condition concerns the names one at a time, so splitting $A$ does not help to satisfy it. If the root belongs to Bob, the leaves give a colouring of $Y$ with at most four colours in which every name is pure in every colour class. For a name $x$ let $U_x$ be the set of colours of the pairs with left entry $x$; the pairs with right entry $x$ have colours outside $U_x$. For $x \ne  x'$ the colour of $(x, x')$ lies in $U_x$ and not in $U_{x'}$, so the sets $U_x$ form an antichain of subsets of a set of four colours, and $N \le  6$ by the theorem of Sperner. If the root belongs to Alice, each of its children that is a node has a box $A_\beta  \times  Y$ with $A_\beta  \ne  \emptyset $. Such a box is not the box of a leaf (no name is pure in $Y$), and it remains so after a further bit of Alice; so Bob broadcasts one bit there, and the two children are leaves. The same argument with two colours, in which the sets $U_x$ ($x \in  A_\beta $) are neither empty nor the whole set of colours, gives $|A_\beta | \le  2$, hence $N \le  4$. So for $N = 8$ the cost is at least 3.
+
+Consequently the equality $D_2(\mathrm{INBA}^\ell ) = \ell  \cdot  D_2(\mathrm{INBA})$ does not hold in general under (A1). In the protocols of this type that were examined, the saving is less than one bit per copy. Theorems 1 and 3 are not affected: for $n = 3$ and $\ell  = 3$ the bound of Theorem 1 on $T$ is below 1.
+
+\textbf{Remark 4.6} (small parameters; computations, not part of the proof). For small numbers of names the bound of Theorem 1 is below the elementary bound $\ell $ (Remark 1.2), so it cannot be compared with exact values; such comparisons have no power as a test of the bound. For the record: for the analogue of $\mathrm{INBA}$ on $N = 3$ names and $\ell  = 2$, the minimum cost is 4, both under (A1) and under (R1) (exhaustive searches by independent implementations; the value under (A1) is recomputed by \texttt{verify.py -{}-deep}). The one-copy value under (A1) is 2 for $N = 3, \dots , 6$ and 3 for $N = 7, 8$ (for $N \le  6$ by the antichain construction of Remark 4.5 with two bits of Bob, and for $N = 7, 8$ by the argument there).
+
+\textbf{Remark 4.7} (what is not claimed). (i) No statement is made for the readings (a), (b), (c) of Section 1.1; in particular it is not claimed that the conjecture of [HK17] holds without qualification. (ii) No statement is made for M1 or for $\mathrm{NBA}^\ell $; in both, savings are reported in [HK17] and [FKNN95]. (iii) The bound is in terms of the length $n$ of the names; in terms of the number $N = 2^n$ of names it is of order $\ell  \cdot  \log  \log  N$, not $\ell  \cdot  \log  N$. (iv) The form $D_2(\mathrm{INBA}^\ell ) \ge  \ell  \cdot  D_2(\mathrm{INBA}) - O(\ell )$ is not shown; the factor $1/2.06$ is far from 1, and, under (A1), Proposition 4 shows that the equality $D_2(\mathrm{INBA}^\ell ) = \ell  \cdot  D_2(\mathrm{INBA})$ fails. (v) Theorem 1 does not contain the inequality of Theorem 3. (vi) Theorem 2 (i) is not stated for $D = \emptyset $. (vii) Neither constant ($2.058$, $1 + \log_2 240$) is claimed to be optimal. (viii) Part 1 of step ($\Lambda$5) in Lemma A.5 is not a statement about arbitrary sequences whose consecutive terms differ by a factor larger than 2 (see the parenthesis there). (ix) No claim of priority is made; the literature search had a limited range, and the full version of [HK17] has not been consulted.
+
+\section{Questions}
+
+\begin{enumerate}
+\item The constant, and the direct sum. By Proposition 4 the equality $D_2(\mathrm{INBA}^\ell ) = \ell  \cdot  D_2(\mathrm{INBA})$ fails under (A1); the saving that was found is less than one bit per copy. On the side of lower bounds the matter is open: is it true, under (R1) or under (A1), that some run has $a + b \ge  \ell  \cdot  (\log_2 n - O(1))$, or that $D_2(\mathrm{INBA}^\ell ) \ge  \ell  \cdot  D_2(\mathrm{INBA}) - O(\ell )$? Can the factor $c_1$ in Lemma 3.9 be replaced by 1?
+\item The reading of the model. Does a bound of the form $\Omega (\ell  \log  n)$ hold for the reading in which a Bob may end the protocol by staying silent depending on his input? What is the reading intended in [HK17]?
+\item Other promise problems of the same shape. For which sets $D$ of pairs is the cost of $\ell $ copies of $P_D$ in M2 of the order of $\ell $ times the one-copy cost, and for which are there savings? Theorem 2 (i) gives a lower bound in terms of the fractional chromatic number of $G_D$.
+\item Other models. [HK17, Section 5] suggest studying deterministic protocols in their model M4 (point-to-point channels). Is there an analogue of Theorem 1 there?
+\end{enumerate}
+
+\appendix
+\section{Proof of Theorem 3}
+
+Throughout this appendix, (A1) is assumed, and the notation $X$, $Y$, $V(B)$, $B[S]$, pure names, and $\chi _f$ is that of Sections 2 and 3. For $W = \emptyset $ we set $\chi _f(G) = 0$.
+
+\subsection{A.1 Two further properties of the fractional chromatic number}
+
+\textbf{Lemma (two further properties).} Let $G$ be a finite simple graph with vertex set $W$.
+
+($\chi$2) For $S, T \subseteq  W$, $\chi _f(G[S \cup  T]) \le  \chi _f(G[S]) + \chi _f(G[T])$. More generally, if $\beta _U \ge  0$ are weights on subsets $U \subseteq  W$ with $\sum _{U \ni  x} \beta _U \ge  1$ for every $x \in  S$, then $\chi _f(G[S]) \le  \sum _U \beta _U \cdot  \chi _f(G[U])$.
+
+($\chi$3) For every nonempty $T \subseteq  W$ there is a probability distribution $P$ on $T$ such that $P(S) \le  \chi _f(G[S \cap  T]) / \chi _f(G[T])$ for every $S \subseteq  W$.
+
+Proof. ($\chi$2) An independent set of $G[U]$ is an independent set of $G$. Take, for every $U$ with $\beta _U > 0$ and $U \ne  \emptyset $, a fractional colouring of $G[U]$ of minimum weight and multiply its weights by $\beta _U$; restrict all sets to $S$. A vertex $x \in  S$ is covered with weight at least $\sum _{U \ni  x} \beta _U \ge  1$. The case of two sets is $\beta _S = \beta _T = 1$.
+
+($\chi$3) By linear programming duality, $\chi _f(G[T])$ is the maximum of $\sum _{x \in  T} q_x$ over $q \ge  0$ on $T$ with $q(I) \le  1$ for every independent set $I$ of $G[T]$. Let $q$ attain the maximum and put $P = q / \chi _f(G[T])$; then $P(I) \le  1/\chi _f(G[T])$ for every independent set $I$ of $G[T]$. Let $S \subseteq  W$. If $S \cap  T = \emptyset $ then $P(S) = 0$. Otherwise let $(\lambda _I)$ be a fractional colouring of $G[S \cap  T]$ of minimum weight; its sets are independent in $G[T]$, and $P(S) = P(S \cap  T) \le  \sum _I \lambda _I P(I) \le  \chi _f(G[S \cap  T]) / \chi _f(G[T])$. $\square$
+
+\subsection{A.2 Protocol trees and boxes}
+
+Fix a protocol as in Theorem 3. By (A1) it is a binary tree as described in Section 1.1; we keep only the nodes reached by some input satisfying the promise, so that the tree is finite and its depth is $T$. The bit functions of the parties may be taken to be defined for all inputs of the party. For a node $v$ let $R_v \subseteq  X^\ell  \times  Y^\ell $ be the set of all inputs, satisfying the promise or not, that follow the path from the root to $v$. Since the bit at a node of Alice depends on $x$ only and the bit at a node of $\mathrm{Bob}_i$ on $y_i$ only,
+
+$R_v = A_v \times  B_{v,1} \times  \cdots  \times  B_{v,\ell }$, with $A_v \subseteq  X^\ell $ and $B_{v,i} \subseteq  Y$.
+
+The set $A_v$ is an arbitrary subset of $X^\ell $; it need not be a product. At a node of Alice, $A_v$ is split into two parts and the $B_{v,i}$ are unchanged. At a node of $\mathrm{Bob}_j$, $B_{v,j}$ is split into two parts and $A_v$ and the other $B_{v,i}$ are unchanged. At the root, $A = X^\ell $ and $B_i = Y$ for all $i$. For a leaf $\lambda $ let $a(\lambda )$ and $b(\lambda )$ be the numbers of nodes of Alice and of nodes of the Bobs on the path to $\lambda $.
+
+\subsection{A.3 Price, polytope, potential}
+
+Let $B \subseteq  Y$. Price. For $S \subseteq  X$ put $S' = S \cap  V(B)$ and
+
+$g(S, B) = 0$ if $S' = \emptyset $, and $g(S, B) = \max (1, \log_2 \chi _f(B[S']))$ otherwise.
+
+By (F1), $g(S, B) \le  g(T, B)$ for $S \subseteq  T$, and $g(S, B) \le  n$ for all $S$ (as $\chi _f \le  |X| = 2^n$ and $n \ge  1$).
+
+Polytope. $K(B) = \{w \in  \mathbb{R}^X : w \ge  0 \text{ and } w(S) \le  g(S, B) \text{ for } \text{ all } S \subseteq  X\}$. The set $K(B)$ is compact and convex, it contains 0, and it is closed downwards (if $0 \le  w' \le  w \in  K(B)$ then $w' \in  K(B)$). Every $w \in  K(B)$ vanishes outside $V(B)$ (take $S = \{x\}$ with $x \notin  V(B)$). For $x \in  V(B)$ the unit vector $e_x$ belongs to $K(B)$ (every $S$ containing $x$ has $g(S, B) \ge  1$). For $B = \emptyset $, $K(B) = \{0\}$.
+
+Support function. For $z \in  \mathbb{R}^X$, $z \ge  0$, put $N_B(z) = \max  \{w \cdot  z : w \in  K(B)\}$. It is sublinear ($N_B(z + z') \le  N_B(z) + N_B(z')$, $N_B(c z) = c N_B(z)$ for $c \ge  0$) and monotone in $z$, and $N_B(1_S) \le  g(S, B)$ for the indicator vector $1_S$ of a set $S$.
+
+Potential. For $A \subseteq  X^\ell $ and $B_1, \dots , B_\ell  \subseteq  Y$,
+
+\[\Phi (A; B_1, \dots , B_\ell ) = \max  \{ \sum _{x \in  A} \prod _{i=1}^{\ell } w_i(x_i) : w_i \in  K(B_i) \text{ for } i = 1, \dots , \ell  \}.\]
+
+For a node $v$ we write $\Phi (v) = \Phi (A_v; B_{v,1}, \dots , B_{v,\ell })$.
+
+\subsection{A.4 The root, and a bit of Alice}
+
+\textbf{Lemma A.1.} The vector $w^{0} = (n/2^n) \cdot  1_X$ belongs to $K(Y)$. Consequently $\Phi (X^\ell ; Y, \dots , Y) \ge  n^\ell $.
+
+Proof. $V(Y) = X$, and for $S \subseteq  X$ with $|S| = s \ge  1$ the graph $Y[S]$ is complete, so $g(S, Y) = \max (1, \log_2 s)$ by (F2). We have to show $s \cdot  n/2^n \le  \max (1, \log_2 s)$ for $1 \le  s \le  2^n$. For $s \le  2$ this is $2n \le  2^n$, which holds for all $n \ge  1$. For $s \ge  3$ the function $t \mapsto  (\log_2 t)/t$ is decreasing on $[e, \infty )$, so $(\log_2 s)/s \ge  (\log_2 2^n)/2^n = n/2^n$. With $w_i = w^{0}$ for all $i$, $\sum _{x \in  X^\ell } \prod _i w^{0}(x_i) = (w^{0}(X))^\ell  = n^\ell $. $\square$
+
+\textbf{Lemma A.2.} If $A = A_0 \sqcup  A_1$ then $\Phi (A; B_1, \dots , B_\ell ) \le  \Phi (A_0; B_1, \dots , B_\ell ) + \Phi (A_1; B_1, \dots , B_\ell )$.
+
+Proof. As for Lemma 3.6. $\square$
+
+\subsection{A.5 A bit of a Bob}
+
+\textbf{Proposition A.3.} Let $B \subseteq  Y$ and $B = B^{0} \sqcup  B^{1}$. Then $K(B) \subseteq  240 \cdot  (K(B^{0}) + K(B^{1}))$, where the sum is the Minkowski sum.
+
+\textbf{Lemma A.4.} If $B_j = B^{0} \sqcup  B^{1}$ for some $j$, then $\Phi (A; B_1, \dots , B_j, \dots , B_\ell ) \le  240 \cdot  (\Phi (A; B_1, \dots , B^{0}, \dots , B_\ell ) + \Phi (A; B_1, \dots , B^{1}, \dots , B_\ell ))$.
+
+Proof of Lemma A.4 from Proposition A.3. Let $w_1, \dots , w_\ell $ attain the maximum on the left. By Proposition A.3, $w_j = 240 \cdot  (v^{0} + v^{1})$ with $v^{0} \in  K(B^{0})$ and $v^{1} \in  K(B^{1})$. The product $\prod _i w_i(x_i)$ is linear in $w_j$, so the sum over $A$ equals 240 times the sum of the two expressions in which $w_j$ is replaced by $v^{0}$ and by $v^{1}$; these are at most the two maxima on the right. $\square$
+
+Proposition A.3 is derived from three statements. For $z \ge  0$ and $u > 0$ let $L_u(z) = \{x \in  X : z_x \ge  u\}$.
+
+(i) For every $B \subseteq  Y$ and $z \ge  0$: $N_B(z) \le  \int _0^\infty  g(L_u(z), B) \,du$.
+
+(ii) For $B = B^{0} \sqcup  B^{1}$ and every $S \subseteq  X$: $g(S, B) \le  g(S, B^{0}) + g(S, B^{1})$.
+
+(iii) (Lemma A.5) For every $B \subseteq  Y$ and $z \ge  0$: $\int _0^\infty  g(L_u(z), B) \,du \le  240 \cdot  N_B(z)$.
+
+Proof of (i). The vector $z$ takes finitely many values and $z = \int _0^\infty  1_{L_u(z)} \,du$ (a finite sum). By sublinearity, $N_B(z) \le  \int _0^\infty  N_B(1_{L_u(z)}) \,du \le  \int _0^\infty  g(L_u(z), B) \,du$. $\square$
+
+Proof of (ii). Let $S' = S \cap  V(B)$. If $S' = \emptyset $ the left-hand side is 0. Otherwise, for $c \in  \{0, 1\}$ let $G^c$ be the graph on the vertex set $S'$ whose edges are the edges of $B^c[S \cap  V(B^c)]$; note that $V(B^c) \subseteq  V(B)$. Then $B[S'] = G^{0} \cup  G^{1}$, and by ($\chi$1), $\log_2 \chi _f(B[S']) \le  \log_2 \chi _f(G^{0}) + \log_2 \chi _f(G^{1})$. If $S \cap  V(B^c) = \emptyset $, then $G^c$ has no edges, $\chi _f(G^c) = 1$, and $\log_2 \chi _f(G^c) = 0 = g(S, B^c)$. If $S \cap  V(B^c) \ne  \emptyset $, then $G^c$ is $B^c[S \cap  V(B^c)]$ with isolated vertices added, so by (F3) $\log_2 \chi _f(G^c) = \log_2 \chi _f(B^c[S \cap  V(B^c)]) \le  g(S, B^c)$. Hence $\log_2 \chi _f(B[S']) \le  g(S, B^{0}) + g(S, B^{1})$. Finally, as $S' \ne  \emptyset $, the set $S$ meets $V(B^{0})$ or $V(B^{1})$, so the right-hand side of (ii) is at least 1. Together, $g(S, B) = \max (1, \log_2 \chi _f(B[S'])) \le  g(S, B^{0}) + g(S, B^{1})$. $\square$
+
+Proof of Proposition A.3 from (i), (ii), (iii). For every $z \ge  0$, by (i), (ii) and then (iii) applied to $B^{0}$ and to $B^{1}$,
+
+\[N_B(z) \le  \int _0^\infty  g(L_u(z), B) \,du \le  \sum _{c \in  \{0,1\}} \int _0^\infty  g(L_u(z), B^c) \,du \le  240 \cdot  (N_{B^{0}}(z) + N_{B^{1}}(z)).\]
+
+Let $D = 240 \cdot  (K(B^{0}) + K(B^{1}))$. It is compact and convex, and it is closed downwards within the nonnegative orthant: if $0 \le  t \le  w^{0} + w^{1}$ with $w^c \in  240 \cdot  K(B^c)$, put $t^{0} = \min (t, w^{0})$ (entrywise) and $t^{1} = t - t^{0}$; then $0 \le  t^c \le  w^c$, so $t \in  D$. The displayed inequality says that $\max _{w \in  K(B)} w \cdot  z \le  \max _{t \in  D} t \cdot  z$ for all $z \ge  0$. Suppose some $w \in  K(B)$ is not in $D$. By the separation theorem there is $z \in  \mathbb{R}^X$ with $w \cdot  z > \max _{t \in  D} t \cdot  z$. Let $z^{+} = \max (z, 0)$. Then $w \cdot  z^{+} \ge  w \cdot  z$ because $w \ge  0$, and $\max _{t \in  D} t \cdot  z^{+} = \max _{t \in  D} t \cdot  z$: for $t \in  D$, setting to 0 the entries of $t$ at which $z < 0$ gives a vector $t' \in  D$ with $t' \cdot  z = t \cdot  z^{+}$. So $w \cdot  z^{+} > \max _{t \in  D} t \cdot  z^{+}$ with $z^{+} \ge  0$, a contradiction. $\square$
+
+\subsection{A.6 The layer-cake inequality}
+
+\textbf{Lemma A.5.} For every $B \subseteq  Y$ and every $z \in  \mathbb{R}^X$ with $z \ge  0$,
+
+\[\int _0^\infty  g(L_u(z), B) \,du \le  240 \cdot  N_B(z).\]
+
+The proof uses only that $X$ is a finite set, the properties ($\chi$2) and ($\chi$3), and the monotonicity (F1).
+
+Proof. Let $V = V(B)$. Both sides depend only on the entries of $z$ in $V$ (the price $g(S, B)$ depends on $S \cap  V$ only, and the vectors of $K(B)$ vanish outside $V$), so we may assume $z_x = 0$ for $x \notin  V$. If $z = 0$ both sides are 0. Assume $z \ne  0$. We write $g(S)$ for $g(S, B)$.
+
+($\Lambda$1) Rounding to powers of 2. For $x$ with $z_x > 0$ let $z'_x$ be the largest number of the form $2^{-s}$, $s \in  \mathbb{Z}$, with $2^{-s} \le  z_x$; put $z'_x = 0$ if $z_x = 0$. Then $z' \le  z \le  2z'$. Hence $N_B(z') \le  N_B(z)$, and $L_u(z) \subseteq  L_{u/2}(z')$ for every $u > 0$, so by monotonicity of $g$ and the substitution $u = 2r$,
+
+\[\int _0^\infty  g(L_u(z)) \,du \le  2 \cdot  \int _0^\infty  g(L_r(z')) \,dr.\]
+
+($\Lambda$2) Layers. For $s \in  \mathbb{Z}$ let $T_s = \{x \in  V : z'_x = 2^{-s}\}$; finitely many of these layers are nonempty, and at least one is. Let $U_t = \bigcup _{s \le  t} T_s$. For $r \in  (2^{-(t+1)}, 2^{-t}]$ we have $L_r(z') = U_t$, because the entries of $z'$ are 0 or powers of 2, and this interval has length $2^{-(t+1)}$. Hence
+
+\[\int _0^\infty  g(L_r(z')) \,dr = \sum _{t \in  \mathbb{Z}} 2^{-(t+1)} \cdot  g(U_t).\]
+
+For a nonempty layer put $\gamma _s = g(T_s)$; then $\gamma _s \ge  1$ and $\chi _f(B[T_s]) \le  2^{\gamma _s}$. In the sums below, $s$ runs over the indices of nonempty layers.
+
+($\Lambda$3) From the union of the layers to the layers. Let $t$ be such that $U_t \ne  \emptyset $, and let $m = \max _{s \le  t} (\gamma _s - s)$. By ($\chi$2),
+
+\[\chi _f(B[U_t]) \le  \sum _{s \le  t} 2^{\gamma _s} \le  2^m \cdot  \sum _{s \le  t} 2^s \le  2^{m + t + 1}.\]
+
+Since $m + t + 1 = \max _{s \le  t} (\gamma _s + t - s + 1) \ge  2$, this gives $g(U_t) \le  \max _{s \le  t} (\gamma _s + t - s + 1) \le  \sum _{s \le  t} (\gamma _s + t - s + 1)$. All terms are nonnegative, so the order of summation may be exchanged; with $k = t - s$, $\sum _{k \ge  0} 2^{-(k+1)} = 1$ and $\sum _{k \ge  0} (k + 1) 2^{-(k+1)} = 2$,
+
+\[\sum _t 2^{-(t+1)} g(U_t) \le  \sum _s 2^{-s} \sum _{k \ge  0} 2^{-(k+1)} (\gamma _s + k + 1) = \sum _s 2^{-s} (\gamma _s + 2) \le  3 \cdot  \sum _s 2^{-s} \gamma _s,\]
+
+using $\gamma _s \ge  1$ in the last step.
+
+($\Lambda$4) Selection of layers. For $j \ge  0$ let the class $j$ consist of the nonempty layers $s$ with $2^j \le  \gamma _s < 2^{j+1}$. For a nonempty class let $s_j$ be its smallest element. For $s$ in the class $j$, $\gamma _s < 2^{j+1} \le  2\gamma _{s_j}$ and $s \ge  s_j$, so the class contributes at most $2\gamma _{s_j} \cdot  \sum _{s \ge  s_j} 2^{-s} = 4 \cdot  2^{-s_j} \gamma _{s_j}$ to $\sum _s 2^{-s} \gamma _s$. Thus $\sum _s 2^{-s} \gamma _s \le  4 \cdot  \sum _j 2^{-s_j} \gamma _{s_j}$. Split the classes according to the parity of $j$, and let $R$ be the set of the representatives $s_j$ of the parity for which $\sum _j 2^{-s_j} \gamma _{s_j}$ is larger. Then
+
+\[\sum _s 2^{-s} \gamma _s \le  8 \cdot  \sum _{s \in  R} 2^{-s} \gamma _s.\]
+
+By construction, $R$ contains at most one layer from each class, and the classes that occur in $R$ have indices of the same parity.
+
+($\Lambda$5) A weight. For $s \in  R$ let $P_s$ be the probability distribution on $T_s$ given by ($\chi$3) for the graph $B[V]$ and the set $T_s$: for every $S \subseteq  X$, $P_s(S) \le  \chi _f(B[S \cap  T_s]) / \chi _f(B[T_s])$. Put
+
+\[w = (1/5) \cdot  \sum _{s \in  R} \gamma _s \cdot  P_s.\]
+
+Since $P_s$ is concentrated on $T_s$, where $z' = 2^{-s}$, we have $w \cdot  z' = (1/5) \cdot  \sum _{s \in  R} 2^{-s} \gamma _s$.
+
+Claim: $w \in  K(B)$. Let $S \subseteq  X$ and $S' = S \cap  V$. If $S' = \emptyset $ then $w(S) = 0$. Otherwise let $\sigma  = \log_2 \chi _f(B[S']) \ge  0$ and $\sigma ' = \max (1, \sigma ) = g(S)$. We show $\sum _{s \in  R} \gamma _s P_s(S) \le  5\sigma '$, in two parts.
+
+Part 1: the layers $s \in  R$ with $\gamma _s \le  2\sigma '$. Here we use $P_s(S) \le  1$. If there is no such layer, this part contributes nothing. Otherwise let $J$ be the largest index of a class containing such a layer. Its representative satisfies $2^J \le  \gamma _{s_J} \le  2\sigma '$. The other layers of this part lie in classes $J - 2, J - 4, \dots $ (same parity, one layer per class), and a layer in the class $J - 2r$ has $\gamma  < 2^{J - 2r + 1}$. Their sum is less than $\sum _{r \ge  1} 2^{J + 1 - 2r} = (2/3) \cdot  2^J \le  (2/3) \cdot  2\sigma '$. So this part contributes at most $2\sigma ' + (4/3)\sigma ' = (10/3)\sigma '$. (It is used here that $R$ consists of representatives of dyadic classes $[2^j, 2^{j+1})$ of one parity. For an arbitrary sequence in which consecutive terms differ by a factor larger than 2, the sum of the terms below $2\sigma '$ is only bounded by $4\sigma '$.)
+
+Part 2: the layers $s \in  R$ with $\gamma _s > 2\sigma '$. Then $\gamma _s > 2$, so $\gamma _s = \log_2 \chi _f(B[T_s])$. If $S \cap  T_s = \emptyset $ then $P_s(S) = 0$. Otherwise $\chi _f(B[S \cap  T_s]) \le  \chi _f(B[S']) = 2^\sigma  \le  2^{\sigma '}$ by (F1), and ($\chi$3) gives $P_s(S) \le  2^{\sigma ' - \gamma _s} < 2^{-\gamma _s/2}$. So the layer contributes less than $h(\gamma _s)$, where $h(t) = t \cdot  2^{-t/2}$. The function $h$ has its maximum at $t_0 = 2/\ln  2 = 2.885\dots $, where $h(t_0) = 2/(e \ln  2) < 1.0615$, and is decreasing for $t > t_0$. If the classes of $R$ are odd, the class 1 contributes at most $1.0615$, the class 3 at most $h(8) = 0.5$, the class 5 at most $h(32) = 2^{-11}$, and the classes $j \ge  7$ together less than $10^{-6}$; the total is less than 1.57. If the classes of $R$ are even, the class 0 does not occur in this part (there $\gamma _s < 2$), the class 2 contributes at most $h(4) = 1$, the class 4 at most $h(16) = 0.0625$, and the classes $j \ge  6$ together less than $10^{-6}$; the total is less than 1.07. In both cases this part contributes at most $1.6 \le  1.6\sigma '$.
+
+Together, $\sum _{s \in  R} \gamma _s P_s(S) \le  (10/3 + 8/5) \sigma ' < 5\sigma '$, so $w(S) \le  \sigma ' = g(S)$. This proves the claim.
+
+Conclusion. By ($\Lambda$1) to ($\Lambda$5),
+
+$\int _0^\infty  g(L_u(z)) \,du \le  2 \cdot  3 \cdot  8 \cdot  \sum _{s \in  R} 2^{-s} \gamma _s = 2 \cdot  3 \cdot  8 \cdot  5 \cdot  (w \cdot  z') \le  240 \cdot  N_B(z') \le  240 \cdot  N_B(z)$. $\square$
+
+\subsection{A.7 Leaves, and the conclusion}
+
+\textbf{Lemma A.6.} Let $\lambda $ be a leaf with box $A \times  B_1 \times  \cdots  \times  B_\ell $. Then $\Phi (\lambda ) \le  1$. If $\Phi (\lambda ) > 0$, then some input satisfying the promise reaches $\lambda $.
+
+Proof. Call $x \in  A$ live if $x_r \in  V(B_r)$ for every $r$. Let $A^{\mathrm{live}}$ be the set of live elements of $A$ and $S_i = \{x_i : x \in  A^{\mathrm{live}}\}$.
+
+Purity. Let $u \in  S_i$, and let $x \in  A^{\mathrm{live}}$ with $x_i = u$. For every $r \ne  i$ fix a pair $p_r \in  B_r$ containing $x_r$; it exists because $x$ is live. For every pair $p \in  B_i$ containing $u$, the input consisting of $x$ and of the pairs $p_r$ ($r \ne  i$) and $p$ lies in the box of $\lambda $, so it reaches $\lambda $, and it satisfies the promise. The $i$-th output of Alice at $\lambda $ is a function of $x$, and it has to be 1 if $u$ is the left entry of $p$ and 0 if $u$ is the right entry of $p$. So $u$ is on the same side in all pairs of $B_i$ that contain it: every name of $S_i$ is pure in $B_i$.
+
+The price. $S_i \subseteq  V(B_i)$. If $S_i \ne  \emptyset $, every edge of $B_i[S_i]$ comes from a pair $(u, v) \in  B_i$ with $u, v \in  S_i$; here $u$ is a name that occurs only as a left entry and $v$ a name that occurs only as a right entry. So $B_i[S_i]$ is bipartite, $\chi _f(B_i[S_i]) \le  2$ by (F2), and $g(S_i, B_i) = 1$.
+
+The potential. Let $w_i \in  K(B_i)$. An element $x \in  A$ that is not live has $w_r(x_r) = 0$ for some $r$, since $w_r$ vanishes outside $V(B_r)$. Hence
+
+\[\sum _{x \in  A} \prod _i w_i(x_i) = \sum _{x \in  A^{\mathrm{live}}} \prod _i w_i(x_i) \le  \sum _{x \in  S_1 \times  \cdots  \times  S_\ell } \prod _i w_i(x_i) = \prod _i w_i(S_i) \le  \prod _i g(S_i, B_i) \le  1.\]
+
+If $\Phi (\lambda ) > 0$ then $A^{\mathrm{live}} \ne  \emptyset $; for a live $x$ choose pairs $p_r \in  B_r$ containing $x_r$ for all $r$. This input satisfies the promise and reaches $\lambda $. $\square$
+
+Proof of Theorem 3. Start at the root, where $\Phi  \ge  n^\ell  > 0$ by Lemma A.1, and at every inner node move to a child with the larger value of $\Phi $. At a node of Alice the value decreases by at most the factor 2 (Lemma A.2); at a node of a Bob by at most the factor $2 \cdot  240$ (Lemma A.4). Along this path $\Phi  > 0$ at every node, and, by the argument at the end of the proof of Lemma A.6 (which applies to every node), a node with $\Phi  > 0$ is reached by an input satisfying the promise; so the path stays within the tree of Section A.2 and ends at a leaf. At the leaf $\lambda $ reached in this way,
+
+\[1 \ge  \Phi (\lambda ) \ge  n^\ell  \cdot  2^{-a(\lambda )} \cdot  (2 \cdot  240)^{-b(\lambda )} > 0\]
+
+by Lemma A.6, and some input satisfying the promise reaches $\lambda $. Taking logarithms, $a(\lambda ) + (1 + \log_2 240) \cdot  b(\lambda ) \ge  \ell  \cdot  \log_2 n$. Since $1 + \log_2 240 = 8.9069\dots $, the bound on $T$ follows by $8.91 \cdot  (a + b) \ge  a + 8.91 \cdot  b$. A protocol of M3 is a protocol of M2 of the same cost. $\square$
+
